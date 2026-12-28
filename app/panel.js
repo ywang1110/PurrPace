@@ -1,7 +1,7 @@
 const $ = i => document.getElementById(i), edit = (what, value) => pet.send('edit', {what, value});
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const dur = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} 小时 ${m % 60} 分` : `${m} 分钟`; };
-const clock = s => { const h = Math.floor(s / 3600), p = n => String(n).padStart(2, '0'), m = Math.floor(s / 60) % 60; return (h ? `${h}:${p(m)}` : m) + ':' + p(Math.floor(s) % 60); };
+const clock = s => { const h = Math.floor(s / 3600), p = n => String(n).padStart(2, '0'), m = Math.floor(s / 60) % 60; return (h ? `${h}:${p(m)}` : p(m)) + ':' + p(Math.floor(s) % 60); };
 let data, editing = false, sig = '';
 function draw() {
   const {today, tag, settings, week} = data;

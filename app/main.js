@@ -31,9 +31,9 @@ function loadLog() {
   tracker = new Tracker(data);
 }
 function saveLog() { const f = logFile(); fs.writeFileSync(f + '.tmp', JSON.stringify(tracker)); fs.renameSync(f + '.tmp', f); }
-const clock = s => { // 5:09, then 1:05:09 from one hour on
+const clock = s => { // 05:09, then 1:05:09 from one hour on
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0');
-  return (h ? `${h}:${p(m)}` : m) + ':' + p(Math.floor(s) % 60);
+  return (h ? `${h}:${p(m)}` : p(m)) + ':' + p(Math.floor(s) % 60);
 };
 function refresh() {
   const s = tracker.summary(Date.now());
