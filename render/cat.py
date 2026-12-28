@@ -469,7 +469,37 @@ def key_lick(i):
     ty=[g*math.sin(2*w-f_) for g,f_ in((8,0),(11,.7),(17,1.4))];tz=[g*max(0,math.sin(2*w-1.3-f_)) for g,f_ in((4,0),(9,.5),(16,1.0))]
     y,p,r_=P['pose'];return dict(yaw=y+yaw,pit=p+pit,roll=r_-3+roll,blink=min(bl,1),gx=0,gy=-3*on_,br=math.sin(2*w),lean=lean,ears={a:tuple(round(x,3) for x in b) for a,b in ears.items()},paw=paw,ty=ty,tz=tz,tongue=(tg,.25+.6*up))
 UP=float(os.environ.get('UP','55'));LO=float(os.environ.get('LO','91'));YW=float(os.environ.get('YW','-11'));PO=float(os.environ.get('PO','-9'))
-if os.environ.get('ACT')=='lick': key=key_lick
+ACT=os.environ.get('ACT','wave')
+REST_TAIL=[g*math.sin(-f_) for g,f_ in((8,0),(11,.7),(17,1.4))]
+def act(yaw=0,pit=0,roll=0,**k): # pose relative to the rest pose
+    y,p,r_=P['pose'];return dict(dict(ty=REST_TAIL),yaw=y+yaw,pit=p+pit,roll=r_-3+roll,**k)
+NOD=dict(pit=31,roll=9,yaw=5)
+def key_doze(i): # 0..1.5 s: eyes get heavy, one last peek, then the head sinks
+    t=i/FPS;k=track(t,(.35,0),(.75,.42),(.95,.30),(1.45,1));e=track(t,(.6,0),(1.4,1))
+    return act(**{a:v*k for a,v in NOD.items()},blink=track(t,(0,0),(.40,.75),(.62,.35),(.95,1)),br=math.sin(math.pi*t/1.5)*.8,ears={-1:(-9*e,-5*e),1:(-9*e,-5*e)})
+def key_sleep(i): # 4 s loop of slow breathing
+    w=2*math.pi*i/FPS/TL;b=math.sin(w);tw=math.exp(-((i/FPS-2.6)/.09)**2)
+    return act(yaw=NOD['yaw'],pit=NOD['pit']-1.6*math.sin(w-.5)-1.6*math.sin(.5),roll=NOD['roll'],blink=1,br=1.7*b,ears={-1:(-9,-5),1:(-9+12*tw,-5)})
+GX,GZ,GY0,GY1=-.06,.52,-2.04,float(os.environ.get('GY','-.82'))
+if ACT=='drink': # a glass of water that pops up in front of her
+    def lathe(name,prof,m):
+        th=np.linspace(0,2*np.pi,64,endpoint=False);pr=np.array(prof,float);n=len(pr);v=np.stack([GX+np.outer(pr[:,0],np.cos(th)),np.repeat(pr[:,1:],64,1),GZ+np.outer(pr[:,0],np.sin(th))],-1).reshape(-1,3)
+        i,j=np.meshgrid(np.arange(n-1),np.arange(64),indexing='ij');q=np.stack([i*64+j,i*64+(j+1)%64,(i+1)*64+(j+1)%64,(i+1)*64+j],-1).reshape(-1,4);return mk(name,v,q,m)
+    H=GY1-GY0;gm,_,_=mat('glass',Base_Color=(.97,.98,1.),Roughness=.02,Transmission_Weight=1.,IOR=1.18);wm,_,_=mat('water',Base_Color=(.62,.88,1.),Roughness=.0,Transmission_Weight=1.,IOR=1.04)
+    GLASS=[lathe('glass',[(.001,GY0),(.225,GY0),(.24,GY0+.02),(.30,GY1-.012),(.293,GY1),(.284,GY1-.012),(.226,GY0+.06),(.001,GY0+.06)],gm),lathe('water',[(.001,GY0+.065),(.224,GY0+.065),(.224+.056*.93,GY0+H*.94),(.001,GY0+H*.94)],wm)]
+    for o in GLASS: o.visible_shadow=o.visible_diffuse=False # clear water must not darken her chest
+    cy.film_transparent_glass=True
+def glass(k):
+    b=Vector(B2(A(GX,GY0,GZ)))
+    for o in GLASS: o.hide_render=k<.02;o.matrix_world=Matrix.Translation(b)@Matrix.Scale(max(k,.01),4)@Matrix.Translation(-b)
+def key_drink(i):
+    t=i/FPS;w=2*math.pi*t/TL;glass(track(t,(.10,0),(.36,1.08),(.48,1),(3.5,1),(3.60,1.06),(3.82,0)))
+    k=track(t,(.45,0),(.60,-.10),(1.05,1),(2.95,1),(3.35,-.06),(3.6,0));on_=(1.0<=t<2.96);ph=((t-1.0)/.39)%1.
+    lap=math.sin(math.pi*ph)*on_;bl=max(track(t,(.14,0),(.21,1),(.24,1),(.34,0)),track(t,(.95,0),(1.15,1),(2.85,1),(3.05,0)),track(t,(3.12,0),(3.26,1),(3.42,1),(3.62,0)))
+    env=track(t,(0,0),(1.2,1),(2.8,1),(4,0))
+    return act(pit=DP*k-2.5*lap,yaw=3*k,roll=-3*k,blink=bl,br=math.sin(w),paw=(0,0,0,0),tongue=(.95*float(ss(0,.3,ph)*ss(1,.7,ph))*on_,.1),ears={-1:(-6*k,-4*k),1:(-6*k,-4*k)},ty=[a+env*g*math.sin(3*w-f_) for a,g,f_ in zip(REST_TAIL,(5,8,12),(0,.7,1.4))])
+DP=float(os.environ.get('DP','42'))
+key={'lick':key_lick,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
 if FRAMES:
     import os;os.makedirs(out,exist_ok=True);bpy.data.objects['set'].hide_render=True
     v=np.array([[x,-2.045,z] for z in(-6,6) for x in(-8,8)],float);pl=mk('ground',v,np.array([[0,1,3,2]]),fl);pl.is_shadow_catcher=True

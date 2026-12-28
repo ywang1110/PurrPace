@@ -9,6 +9,7 @@ A realistic 3D kitten that lives on your Mac desktop. Her name is Qiaoqiao (瞧�
 ## What she does
 
 - **Plays with you.** Click her and she waves or licks her paw. Drag her anywhere; she remembers the spot. Clicks on the empty area around her go through to whatever is behind.
+- **Sounds like a kitten.** Real recordings: a mew when you click, a chirp when you pick her up, a call with each reminder. Stroke her with the pointer and she purrs. Volume and mute are in her menu.
 - **Records real time, not a fixed timer.** Pick a tag such as LeetCode or System Design. Time only counts while you use the mouse or keyboard, and stops after 3 minutes without input. Add or remove tags as you like.
 - **Reminds you to stand** after 50 minutes of continuous use. Being away for 5 minutes counts as a break.
 - **Reminds you to drink water** after every 60 minutes of use. You can change or turn off both reminders.
@@ -31,7 +32,7 @@ open ~/Applications/瞧瞧.app
 
 The script downloads Electron (about 125 MB) from its official GitHub release, checks its checksum, and builds the app in `~/Applications`. To update, run `git pull` and then `bash install.sh` again. Your records are kept.
 
-She has no Dock icon. Right-click her, or click 🐱 in the menu bar, to choose a tag, open the panel, change her size or quit. The panel also has a "start at login" switch.
+She has no Dock icon. Right-click her, or click 🐱 in the menu bar, to choose a tag, open the panel, change her size and sound, or quit. The panel also has a "start at login" switch.
 
 ## Privacy
 
@@ -61,6 +62,10 @@ The kitten is not drawn live. Each action is a 4-second transparent video that s
 ## Ideas for later
 
 More actions (sleeping, being petted, drinking), more pets that play together, and an English interface.
+
+## Credits
+
+The mews are recordings by Joseph Sardin from [BigSoundBank](https://bigsoundbank.com/), released under CC0, taken from [spank-kitten-sounds](https://github.com/aurthur/spank-kitten-sounds). The purr is synthesised.
 
 ## License
 

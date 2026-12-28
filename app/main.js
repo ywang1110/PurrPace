@@ -3,11 +3,12 @@ const {app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, powerMonitor, scree
 const fs = require('fs'), path = require('path');
 const {Tracker} = require('./tracker.js');
 const mac = process.platform === 'darwin';
+const VOLUME = {正常: .5, 轻一点: .2, 关: 0};
 const SIZES = {小: 160, 中: 240, 大: 340};
 const saveFile = () => path.join(app.getPath('userData'), 'state.json');
-let win, tray, bubble, panel, tracker, drag = null, locked = false, state = {size: '中'};
+let win, tray, bubble, panel, tracker, drag = null, locked = false, napping = false, state = {size: '中', sound: '正常'};
 
-const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; };
+const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; if (!(state.sound in VOLUME)) state.sound = '正常'; };
 const save = () => { const b = win.getBounds(); Object.assign(state, {x: b.x, y: b.y}); fs.writeFileSync(saveFile(), JSON.stringify(state)); };
 
 // Keep the whole cat on whichever display the given bounds are nearest to.
@@ -16,6 +17,7 @@ function clamp(b) {
   return {...b, x: Math.round(Math.min(Math.max(b.x, a.x), a.x + a.width - b.width)), y: Math.round(Math.min(Math.max(b.y, a.y), a.y + a.height - b.height))};
 }
 function setSize(name) {
+  drag = null; // a drag left open by the menu must not restore the old size
   const o = win.getBounds(), w = SIZES[name], h = w * 1.25;
   state.size = name;
   win.setBounds(clamp({x: o.x + (o.width - w) / 2, y: o.y + o.height - h, width: w, height: h})); // feet stay put
@@ -70,7 +72,7 @@ function placeBubble() {
 }
 function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); }
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
-function remind(kind) { showBubble(kind); play('wave'); }
+function remind(kind) { showBubble(kind); play('wave', 'call'); }
 
 function openPanel() {
   if (panel && !panel.isDestroyed()) { panel.show(); app.focus({steal: true}); return; }
@@ -81,7 +83,9 @@ function openPanel() {
   panel.webContents.once('did-finish-load', () => { refresh(); panel.show(); app.focus({steal: true}); });
 }
 
-const play = name => win.webContents.send('play', name);
+const play = (name, sound) => win.webContents.send('play', {name, sound});
+const nap = on => { napping = on; win.webContents.send('nap', on); };
+function setSound(name) { state.sound = name; win.webContents.send('volume', VOLUME[name]); save(); }
 const menu = () => Menu.buildFromTemplate([
   {label: '记录时间', submenu: [
     ...tracker.settings.tags.map(n => ({label: n, type: 'radio', checked: tracker.tag === n, click: () => setTag(n)})),
@@ -89,10 +93,11 @@ const menu = () => Menu.buildFromTemplate([
   ]},
   {label: '今天的时间和设置…', click: openPanel},
   {type: 'separator'},
-  {label: '招手', click: () => play('wave')},
+  {label: '招手', click: () => play('wave', 'meow')},
   {label: '舔爪子', click: () => play('lick')},
   {type: 'separator'},
   {label: '大小', submenu: Object.keys(SIZES).map(n => ({label: n, type: 'radio', checked: state.size === n, click: () => setSize(n)}))},
+  {label: '声音', submenu: Object.keys(VOLUME).map(n => ({label: n, type: 'radio', checked: state.sound === n, click: () => setSound(n)}))},
   {type: 'separator'},
   {label: '让瞧瞧休息（退出）', click: () => app.quit()},
 ]);
@@ -102,7 +107,8 @@ function create() {
   const a = screen.getPrimaryDisplay().workArea, w = SIZES[state.size], h = w * 1.25;
   const b = clamp({x: state.x ?? a.x + a.width - w - 40, y: state.y ?? a.y + a.height - h, width: w, height: h});
   win = new BrowserWindow({...b, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
-    fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false}});
+    fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required'}});
+  win.webContents.once('did-finish-load', () => win.webContents.send('volume', VOLUME[state.sound]));
   if (mac) win.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
   win.loadFile(path.join(__dirname, 'pet.html'));
   win.once('ready-to-show', () => win.showInactive());
@@ -115,14 +121,15 @@ function create() {
 }
 
 ipcMain.on('hit', (e, on) => { if (mac) win.setIgnoreMouseEvents(!on, {forward: true}); }); // empty pixels let clicks through
-ipcMain.on('drag-start', () => { const c = screen.getCursorScreenPoint(), b = win.getBounds(); drag = {dx: c.x - b.x, dy: c.y - b.y, width: b.width, height: b.height}; });
-ipcMain.on('drag-move', () => { if (!drag) return; const c = screen.getCursorScreenPoint(); win.setBounds({x: c.x - drag.dx, y: c.y - drag.dy, width: drag.width, height: drag.height}); });
+ipcMain.on('woke', () => { napping = false; });
+ipcMain.on('drag-start', () => { const c = screen.getCursorScreenPoint(), b = win.getBounds(); drag = {dx: c.x - b.x, dy: c.y - b.y}; });
+ipcMain.on('drag-move', () => { if (!drag) return; const c = screen.getCursorScreenPoint(); win.setPosition(c.x - drag.dx, c.y - drag.dy); });
 ipcMain.on('drag-end', () => { if (!drag) return; drag = null; win.setBounds(clamp(win.getBounds())); save(); });
-ipcMain.on('menu', () => menu().popup({window: win}));
+ipcMain.on('menu', () => { drag = null; menu().popup({window: win}); });
 ipcMain.on('answer', (e, yes) => {
   const k = bubbleKind; hideBubble();
   if (k === 'hello') { if (yes) openPanel(); }
-  else if (k) { tracker.answer(Date.now(), k, yes); if (yes) play('lick'); saveLog(); refresh(); }
+  else if (k) { tracker.answer(Date.now(), k, yes); if (yes) play('lick', 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
   tag: v => setTag(v),
@@ -138,7 +145,7 @@ app.commandLine.appendSwitch('disable-component-update'); // the app never needs
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
   if (mac) app.dock.hide();
-  session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
+  session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
   loadLog();
   create();
   if (mac) { tray = new Tray(nativeImage.createEmpty()); tray.setTitle('🐱'); tray.setToolTip('瞧瞧'); tray.on('click', () => tray.popUpContextMenu(menu())); }
