@@ -6,7 +6,7 @@
 
 [中文](README.zh-CN.md) · [Bring one home](#bring-one-home) · [MIT License](LICENSE)
 
-<img src="docs/hero.gif" width="860" alt="The pet sits beside an open document, reminds you to drink water, then licks a paw">
+<img src="docs/hero.gif" width="860" alt="The pet sits beside an open document, reminds you to drink water, then drinks along">
 
 </div>
 
@@ -25,6 +25,14 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 <td align="center"><b>One click</b><br>A soft hello, a tilted head, a little wave.</td>
 <td align="center"><b>Left alone</b><br>Eyes closed, washing a paw, perfectly happy.</td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/drink.gif" alt="The pet laps water from a tall glass"></td>
+<td width="50%"><img src="docs/sleep.gif" alt="The pet nods off, sleeps and wakes up"></td>
+</tr>
+<tr>
+<td align="center"><b>Water time</b><br>Take a sip, and it takes one with you.</td>
+<td align="center"><b>While you're away</b><br>It dozes off, and wakes when you come back.</td>
+</tr>
 </table>
 
 🪶 **Your pointer becomes a toy.** Near the head it's a feather wand, just begging to be chased.<br>
@@ -37,7 +45,9 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 
 <img src="docs/panel.png" width="720" alt="The Today panel with time per tag and the last seven days">
 
-Pick what you're doing, and the time ticks away in your menu bar, second by second. Step away and it stops counting, so an hour on the clock is an hour you were really there. No rigid 25-minute rounds.
+Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **End**, and nothing you do on your computer counts until you start again. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. No rigid 25-minute rounds.
+
+And while you focus, your pet sits quietly beside you.
 
 Make your own tags, see where today went, and look back over your week.
 

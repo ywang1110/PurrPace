@@ -4,17 +4,18 @@ const dur = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return 
 const clock = s => { const h = Math.floor(s / 3600), p = n => String(n).padStart(2, '0'), m = Math.floor(s / 60) % 60; return (h ? `${h}:${p(m)}` : p(m)) + ':' + p(Math.floor(s) % 60); };
 let data, editing = false, sig = '';
 function draw() {
-  const {today, tag, settings, week} = data;
+  const {today, tag, next, settings, week} = data;
   $('sum').textContent = clock(today.tagged);
-  $('sub').textContent = `${tag ? '正在记录 ' + tag : '没有在记录标签'}，今天一共用电脑 ${dur(today.total)}`;
-  const s = JSON.stringify([tag, settings.tags, editing]); // leave the buttons alone while only numbers change
+  $('sub').textContent = `${tag ? '正在记录 ' + tag : '没有在计时'}，今天一共用电脑 ${dur(today.total)}`;
+  const s = JSON.stringify([tag, next, settings.tags, editing]); // leave the buttons alone while only numbers change
   if (s !== sig) {
     sig = s; $('tags').classList.toggle('edit', editing); $('ed').textContent = editing ? '完成' : '删除标签';
-    $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', !editing && n === tag ? 'on' : '', n); b.setAttribute('aria-pressed', n === tag); b.onclick = () => editing ? edit('removeTag', n) : edit('tag', n === tag ? null : n); return b; }));
+    $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', editing ? '' : n === tag ? 'on' : !tag && n === next ? 'pick' : '', n); b.setAttribute('aria-pressed', n === (tag || next)); b.onclick = () => editing ? edit('removeTag', n) : edit(tag ? 'start' : 'next', n); return b; }));
+    $('go').className = tag ? 'stop' : 'on'; $('go').textContent = tag ? `■ 结束 ${tag}` : `▶ 开始 ${next || ''}`; $('go').disabled = !tag && !next;
   }
   if (document.activeElement !== $('pet')) $('pet').value = data.name;
   const rows = Object.entries(today.tags).filter(r => r[1] >= 60).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
-  $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', `点上面的标签开始，${data.name || '它'}会帮你记。`)]));
+  $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', `选一个标签，点开始，${data.name || '它'}会帮你记。`)]));
   const wm = Math.max(1, ...week.map(d => d.tagged));
   $('week').replaceChildren(...week.map((d, i) => { const c = el('div', d.tagged < 60 ? 'z' : ''), h = el('div', 'c'), b = el('b'); b.style.height = d.tagged / wm * 100 + '%'; h.append(b); c.title = dur(d.tagged); const t = new Date(d.day + 'T12:00'); c.append(el('div', 'num', d.tagged < 60 ? '–' : (d.tagged / 3600).toFixed(1) + 'h'), h, el('div', 'soft', i === 6 ? '今天' : '周' + '日一二三四五六'[t.getDay()])); return c; }));
   for (const k of ['stand', 'water']) { $(k).checked = settings[k].on; if (document.activeElement !== $(k + 'm')) $(k + 'm').value = settings[k].min; }
@@ -24,6 +25,7 @@ pet.on('data', d => { data = d; draw(); });
 $('ed').onclick = () => { editing = !editing; draw(); };
 $('add').onsubmit = e => { e.preventDefault(); if ($('name').value.trim()) edit('addTag', $('name').value); $('name').value = ''; };
 for (const k of ['stand', 'water']) for (const i of [k, k + 'm']) $(i).onchange = () => edit('reminder', {kind: k, on: $(k).checked, min: $(k + 'm').value});
+$('go').onclick = () => data.tag ? edit('end') : edit('start', data.next);
 $('drink').onclick = () => edit('drink'); $('login').onchange = () => edit('login', $('login').checked);
 $('pet').onchange = () => edit('name', $('pet').value);
 $('pet').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('pet').blur(); };

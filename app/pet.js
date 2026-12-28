@@ -3,6 +3,8 @@ const blob = (name, type) => URL.createObjectURL(new Blob([pet.file(name)], {typ
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const rest = new Image(); rest.id = 'rest'; rest.src = blob('rest.png', 'image/png'); document.body.append(rest);
 
+const button = document.getElementById('timer'); document.body.append(button); // start or end recording, shown while the pointer is on the pet
+
 // ---- clips ----
 // wave, lick, drink, bat and enjoy start and end in the rest pose. doze leads into the sleep loop; wake leads back to rest.
 const clips = {};
@@ -57,7 +59,7 @@ function play(name = pick(['wave', 'lick', 'drink'].filter(n => n !== last && cl
 }
 pet.onPlay(({name, sound}) => play(name, sound));
 pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.doze) return; napping = true; clearTimeout(timer); if (!now) show('doze'); });
-pet.on('quiet', on => { if (on === quiet) return; quiet = on; if (!now) schedule(); });
+pet.on('timer', ({on, text}) => { button.textContent = (on ? '■ ' : '▶ ') + text; button.classList.toggle('on', on); if (on === quiet) return; quiet = on; if (!now) schedule(); });
 pet.onSleep(on => { frozen = on; if (on) { napping = false; pet.send('woke'); } purr(false); stop(); }); // screen locked
 
 // ---- sounds ----
@@ -158,15 +160,20 @@ function petting(e, on) { // stroking her back and forth, without a button, make
   stroking = true; purr(true); toy.love(); if ((!now || now === clips.idle) && !frozen && !napping && clips.enjoy) show('enjoy');
   clearTimeout(petEnd); petEnd = setTimeout(() => { stroke = 0; stroking = false; purr(false); }, 900);
 }
+let hideButton;
+function showButton(on) { if (on) { clearTimeout(hideButton); hideButton = null; button.classList.add('show'); } else hideButton ||= setTimeout(() => { hideButton = null; button.classList.remove('show'); }, 700); }
+function onButton(e) { const r = button.getBoundingClientRect(); return button.classList.contains('show') && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
 addEventListener('mousemove', e => {
-  if (!down) { const on = onCat(e); toy.move(e, on); petting(e, on); return setHit(on); }
+  if (!down && onButton(e)) { toy.hide(); showButton(true); return setHit(true); }
+  if (!down) { const on = onCat(e); toy.move(e, on); petting(e, on); showButton(on); return setHit(on); }
   if (!down.moved && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 4) { down.moved = true; document.body.classList.add('drag'); toy.hide(); purr(true, .6); } // being carried is nice
   if (down.moved) pet.send('drag-move');
 });
-addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && onCat(e)) { down = {x: e.screenX, y: e.screenY, moved: false}; pet.send('drag-start'); } }); // Control+click opens the menu
+addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && !onButton(e) && onCat(e)) { down = {x: e.screenX, y: e.screenY, moved: false}; pet.send('drag-start'); } }); // Control+click opens the menu
 function release() { if (!down) return false; const click = !down.moved; if (down.moved) purr(false); down = null; document.body.classList.remove('drag'); pet.send('drag-end'); return click; }
 addEventListener('mouseup', () => { if (release()) play(toy.kind === 'wand' ? 'bat' : undefined, 'meow'); });
-addEventListener('mouseleave', () => { toy.hide(); if (!down) setHit(false); });
+button.onclick = () => pet.send('timer');
+addEventListener('mouseleave', () => { toy.hide(); showButton(false); if (!down) setHit(false); });
 addEventListener('contextmenu', e => { e.preventDefault(); if (onCat(e)) { release(); pet.send('menu'); } });
 rest.onload = () => setHit(false);
 setTimeout(() => { if (!quiet) play('wave'); }, 1500);

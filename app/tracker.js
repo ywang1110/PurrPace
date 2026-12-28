@@ -3,8 +3,7 @@ const DEFAULTS = {
   tags: ['工作', '学习', '阅读', '写作'],
   stand: {on: true, min: 50}, water: {on: true, min: 60},
 };
-const IDLE = 180;   // no input for this long: no longer counted as using the computer
-const BREAK = 300;  // no input for this long: counts as a real break
+const AWAY = 300;   // no input for this long: the running tag ends, and it counts as a real break
 const SNOOZE = 600, GAP = 30;
 
 const dayKey = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
@@ -21,17 +20,21 @@ class Tracker {
   toJSON() { return {settings: this.settings, days: this.days}; }
   day(ms) { return this.days[dayKey(ms)] ||= {total: 0, tags: {}, stand: 0, water: 0}; }
   add(ms, s) { const d = this.day(ms); d.total += s; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + s; }
-  setTag(name) { this.pending = 0; this.tag = this.settings.tags.includes(name) ? name : null; }
+  // Starting, switching and ending are up to the user. Quiet seconds so far (reading, say) still belong to the old tag.
+  setTag(name) { this.commit(); this.tag = this.settings.tags.includes(name) ? name : null; }
 
-  // Call every second or so. Returns 'stand', 'water', 'dismiss' or null.
+  commit() { const s = this.pending; this.pending = 0; if (s) { this.add(this.last, s); this.sat += s; this.dry += s; } }
+
+  // Call every second or so. Ends the tag (this.tag becomes null) after AWAY seconds without input. Returns 'stand', 'water', 'dismiss' or null.
   tick(ms, idle, locked = false) {
     const dt = this.last === null ? 0 : (ms - this.last) / 1000; this.last = ms;
     if (dt <= 0) return null;
     if (dt > GAP) idle = Math.max(idle, dt); // the Mac slept, or the app was not running
-    if (locked || idle >= IDLE || dt > GAP) {
+    if (locked || idle >= AWAY || dt > GAP) {
       this.pending = 0; this.paused = true;
       if (locked) this.away = (this.away || 0) + dt; else this.away = 0;
-      if (idle >= BREAK || this.away >= BREAK) {
+      if (idle >= AWAY || this.away >= AWAY) {
+        this.tag = null;
         this.sat = 0; this.due.stand = 0;
         if (this.asking === 'stand') { this.asking = null; this.day(ms).stand++; return 'dismiss'; }
       }
@@ -41,8 +44,7 @@ class Tracker {
     // A pause is only added once input resumes, so walking away does not count as work.
     this.pending += dt;
     if (idle >= dt + 1) return null;
-    const s = this.pending; this.pending = 0;
-    this.add(ms, s); this.sat += s; this.dry += s;
+    this.commit();
     if (this.asking) return null;
     for (const [k, v] of [['stand', this.sat], ['water', this.dry]]) {
       const c = this.settings[k];
@@ -57,7 +59,7 @@ class Tracker {
     else this.due[kind] = Math.max(0, this[v] - this.settings[kind].min * 60) + SNOOZE;
   }
   addTag(name) { name = String(name).trim().slice(0, 40); if (!name || this.settings.tags.includes(name)) return false; this.settings.tags.push(name); return true; }
-  removeTag(name) { this.settings.tags = this.settings.tags.filter(t => t !== name); if (this.tag === name) this.tag = null; } // history is kept
+  removeTag(name) { this.settings.tags = this.settings.tags.filter(t => t !== name); if (this.tag === name) this.setTag(null); } // history is kept
   setReminder(kind, on, min) { const c = this.settings[kind]; if (!c) return; c.on = !!on; min = Math.round(+min); if (min >= 5 && min <= 240) c.min = min; this.due[kind] = 0; }
   summary(ms) {
     const d = structuredClone(this.day(ms)), sum = x => Object.values(x.tags).reduce((a, b) => a + b, 0), week = [];
