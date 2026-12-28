@@ -1,0 +1,8 @@
+{
+  "name": "purrpace",
+  "private": true,
+  "description": "A realistic 3D desktop kitten for macOS that tracks your real computer time and reminds you to stand and drink water.",
+  "license": "MIT",
+  "scripts": {"start": "electron app", "test": "node test/tracker.test.js"},
+  "devDependencies": {"electron": "45.8.2"}
+}

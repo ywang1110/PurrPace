@@ -1,0 +1,146 @@
+// 瞧瞧 desktop pet: a transparent always-on-top window that plays pre-rendered clips.
+const {app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, powerMonitor, screen, session} = require('electron');
+const fs = require('fs'), path = require('path');
+const {Tracker} = require('./tracker.js');
+const mac = process.platform === 'darwin';
+const SIZES = {小: 160, 中: 240, 大: 340};
+const saveFile = () => path.join(app.getPath('userData'), 'state.json');
+let win, tray, bubble, panel, tracker, drag = null, locked = false, state = {size: '中'};
+
+const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; };
+const save = () => { const b = win.getBounds(); Object.assign(state, {x: b.x, y: b.y}); fs.writeFileSync(saveFile(), JSON.stringify(state)); };
+
+// Keep the whole cat on whichever display the given bounds are nearest to.
+function clamp(b) {
+  const a = screen.getDisplayMatching(b).workArea;
+  return {...b, x: Math.round(Math.min(Math.max(b.x, a.x), a.x + a.width - b.width)), y: Math.round(Math.min(Math.max(b.y, a.y), a.y + a.height - b.height))};
+}
+function setSize(name) {
+  const o = win.getBounds(), w = SIZES[name], h = w * 1.25;
+  state.size = name;
+  win.setBounds(clamp({x: o.x + (o.width - w) / 2, y: o.y + o.height - h, width: w, height: h})); // feet stay put
+  save();
+}
+
+// ---- time log ----
+const logFile = () => path.join(app.getPath('userData'), 'time.json');
+function loadLog() {
+  let data = {};
+  try { data = JSON.parse(fs.readFileSync(logFile(), 'utf8')); }
+  catch (e) { if (e.code !== 'ENOENT') try { fs.renameSync(logFile(), logFile() + '.broken-' + Date.now()); } catch {} } // never overwrite a log we could not read
+  tracker = new Tracker(data);
+}
+function saveLog() { const f = logFile(); fs.writeFileSync(f + '.tmp', JSON.stringify(tracker)); fs.renameSync(f + '.tmp', f); }
+const clock = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
+function refresh() {
+  const s = tracker.summary(Date.now());
+  if (tray) { tray.setTitle(s.tag ? `🐱 ${clock(s.today.tags[s.tag] || 0)}` : '🐱'); tray.setToolTip(s.tag ? `瞧瞧：正在记录 ${s.tag}` : '瞧瞧：没有在记录标签'); }
+  if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, login: app.getLoginItemSettings().openAtLogin});
+}
+function setTag(name) { tracker.setTag(name); hideBubble('hello'); refresh(); }
+function tick() {
+  const e = tracker.tick(Date.now(), powerMonitor.getSystemIdleTime(), locked);
+  if (e === 'dismiss') hideBubble();
+  else if (e) remind(e);
+  refresh();
+}
+
+// ---- speech bubble ----
+const SAY = {
+  stand: () => ({text: `已经连续用电脑 ${Math.round(tracker.sat / 60)} 分钟啦，站起来陪我伸个懒腰吧`, yes: '站起来了', no: '10 分钟后'}),
+  water: () => ({text: '该喝水啦，喝一口再继续', yes: '喝了', no: '10 分钟后'}),
+  hello: () => ({text: '今天想先练哪个？我帮你记时间', yes: '选标签', no: '先不用'}),
+};
+const BW = 250, BH = 128;
+let bubbleKind = null;
+function placeBubble() {
+  if (!bubble || !bubbleKind) return;
+  const c = win.getBounds(), a = screen.getDisplayMatching(c).workArea;
+  let x = c.x + c.width * .42 - BW / 2, y = c.y + c.height * .1 - BH, side = 'below'; // tail points down at the head
+  if (y < a.y) { y = c.y + c.height * .2; const left = c.x - BW >= a.x; x = left ? c.x - BW + 10 : c.x + c.width - 10; side = left ? 'right' : 'left'; }
+  x = Math.min(Math.max(x, a.x + 4), a.x + a.width - BW - 4);
+  bubble.setBounds({x: Math.round(x), y: Math.round(y), width: BW, height: BH});
+  bubble.webContents.send('place', {side, at: Math.round(c.x + c.width * .42 - x)});
+}
+function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); }
+function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
+function remind(kind) { showBubble(kind); play('wave'); }
+
+function openPanel() {
+  if (panel && !panel.isDestroyed()) { panel.show(); app.focus({steal: true}); return; }
+  panel = new BrowserWindow({width: 380, height: 640, title: '瞧瞧', resizable: true, minWidth: 340, minHeight: 420, fullscreenable: false, show: false,
+    backgroundColor: '#fbf8fd', webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false}});
+  panel.setMenuBarVisibility(false);
+  panel.loadFile(path.join(__dirname, 'panel.html'));
+  panel.webContents.once('did-finish-load', () => { refresh(); panel.show(); app.focus({steal: true}); });
+}
+
+const play = name => win.webContents.send('play', name);
+const menu = () => Menu.buildFromTemplate([
+  {label: '记录时间', submenu: [
+    ...tracker.settings.tags.map(n => ({label: n, type: 'radio', checked: tracker.tag === n, click: () => setTag(n)})),
+    {type: 'separator'}, {label: '停止记录标签', enabled: !!tracker.tag, click: () => setTag(null)},
+  ]},
+  {label: '今天的时间和设置…', click: openPanel},
+  {type: 'separator'},
+  {label: '招手', click: () => play('wave')},
+  {label: '舔爪子', click: () => play('lick')},
+  {type: 'separator'},
+  {label: '大小', submenu: Object.keys(SIZES).map(n => ({label: n, type: 'radio', checked: state.size === n, click: () => setSize(n)}))},
+  {type: 'separator'},
+  {label: '让瞧瞧休息（退出）', click: () => app.quit()},
+]);
+
+function create() {
+  load();
+  const a = screen.getPrimaryDisplay().workArea, w = SIZES[state.size], h = w * 1.25;
+  const b = clamp({x: state.x ?? a.x + a.width - w - 40, y: state.y ?? a.y + a.height - h, width: w, height: h});
+  win = new BrowserWindow({...b, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
+    fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false}});
+  if (mac) win.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
+  win.loadFile(path.join(__dirname, 'pet.html'));
+  win.once('ready-to-show', () => win.showInactive());
+  win.on('move', placeBubble); win.on('resize', placeBubble);
+  bubble = new BrowserWindow({width: BW, height: BH, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
+    fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false}});
+  if (mac) bubble.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
+  bubble.loadFile(path.join(__dirname, 'bubble.html'));
+  bubble.webContents.once('did-finish-load', () => setTimeout(() => { if (!tracker.tag && !bubbleKind) showBubble('hello'); }, 6000));
+}
+
+ipcMain.on('hit', (e, on) => { if (mac) win.setIgnoreMouseEvents(!on, {forward: true}); }); // empty pixels let clicks through
+ipcMain.on('drag-start', () => { const c = screen.getCursorScreenPoint(), b = win.getBounds(); drag = {dx: c.x - b.x, dy: c.y - b.y, width: b.width, height: b.height}; });
+ipcMain.on('drag-move', () => { if (!drag) return; const c = screen.getCursorScreenPoint(); win.setBounds({x: c.x - drag.dx, y: c.y - drag.dy, width: drag.width, height: drag.height}); });
+ipcMain.on('drag-end', () => { if (!drag) return; drag = null; win.setBounds(clamp(win.getBounds())); save(); });
+ipcMain.on('menu', () => menu().popup({window: win}));
+ipcMain.on('answer', (e, yes) => {
+  const k = bubbleKind; hideBubble();
+  if (k === 'hello') { if (yes) openPanel(); }
+  else if (k) { tracker.answer(Date.now(), k, yes); if (yes) play('lick'); saveLog(); refresh(); }
+});
+const EDIT = {
+  tag: v => setTag(v),
+  addTag: v => { if (tracker.addTag(v)) setTag(String(v).trim().slice(0, 40)); },
+  removeTag: v => tracker.removeTag(v),
+  reminder: v => { tracker.setReminder(v.kind, v.on, v.min); if (tracker.asking === v.kind && !v.on) { tracker.asking = null; hideBubble(v.kind); } },
+  drink: () => { tracker.answer(Date.now(), 'water', true); hideBubble('water'); },
+  login: v => app.setLoginItemSettings({openAtLogin: !!v}),
+};
+ipcMain.on('edit', (e, {what, value}) => { if (!Object.hasOwn(EDIT, what)) return; EDIT[what](value); saveLog(); refresh(); });
+
+app.commandLine.appendSwitch('disable-component-update'); // the app never needs the network
+if (!app.requestSingleInstanceLock()) app.quit();
+else app.whenReady().then(() => {
+  if (mac) app.dock.hide();
+  session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
+  loadLog();
+  create();
+  if (mac) { tray = new Tray(nativeImage.createEmpty()); tray.setTitle('🐱'); tray.setToolTip('瞧瞧'); tray.on('click', () => tray.popUpContextMenu(menu())); }
+  const rest = on => () => { locked = on; win.webContents.send('sleep', on); };
+  setInterval(tick, 5000); setInterval(saveLog, 60000); refresh();
+  powerMonitor.on('lock-screen', rest(true)); powerMonitor.on('suspend', rest(true));
+  powerMonitor.on('unlock-screen', rest(false)); powerMonitor.on('resume', rest(false));
+  screen.on('display-removed', () => win.setBounds(clamp(win.getBounds())));
+});
+app.on('before-quit', () => { if (tracker) saveLog(); });
+app.on('window-all-closed', () => app.quit());

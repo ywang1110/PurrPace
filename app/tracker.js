@@ -1,0 +1,68 @@
+// Time tracking and reminder rules. No Electron here, so a whole day can be simulated in tests.
+const DEFAULTS = {
+  tags: ['LeetCode', 'AI Coding', 'System Design', 'Agentic System Design', 'Behavior Question', 'Case Study', 'English'],
+  stand: {on: true, min: 50}, water: {on: true, min: 60},
+};
+const IDLE = 180;   // no input for this long: no longer counted as using the computer
+const BREAK = 300;  // no input for this long: counts as a real break
+const SNOOZE = 600, GAP = 30;
+
+const dayKey = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+
+class Tracker {
+  constructor(data = {}) {
+    this.settings = {...structuredClone(DEFAULTS), ...data.settings};
+    this.days = data.days || {};
+    this.tag = null; this.last = null; this.pending = 0;
+    this.sat = 0; this.dry = 0;            // active seconds since the last break / drink
+    this.due = {stand: 0, water: 0};       // extra seconds added by a snooze
+    this.asking = null;
+  }
+  toJSON() { return {settings: this.settings, days: this.days}; }
+  day(ms) { return this.days[dayKey(ms)] ||= {total: 0, tags: {}, stand: 0, water: 0}; }
+  add(ms, s) { const d = this.day(ms); d.total += s; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + s; }
+  setTag(name) { this.pending = 0; this.tag = this.settings.tags.includes(name) ? name : null; }
+
+  // Call every few seconds. Returns 'stand', 'water', 'dismiss' or null.
+  tick(ms, idle, locked = false) {
+    const dt = this.last === null ? 0 : (ms - this.last) / 1000; this.last = ms;
+    if (dt <= 0) return null;
+    if (dt > GAP) idle = Math.max(idle, dt); // the Mac slept, or the app was not running
+    if (locked || idle >= IDLE || dt > GAP) {
+      this.pending = 0;
+      if (locked) this.away = (this.away || 0) + dt; else this.away = 0;
+      if (idle >= BREAK || this.away >= BREAK) {
+        this.sat = 0; this.due.stand = 0;
+        if (this.asking === 'stand') { this.asking = null; this.day(ms).stand++; return 'dismiss'; }
+      }
+      return null;
+    }
+    this.away = 0;
+    // A pause is only added once input resumes, so walking away does not count as work.
+    this.pending += dt;
+    if (idle >= dt + 1) return null;
+    const s = this.pending; this.pending = 0;
+    this.add(ms, s); this.sat += s; this.dry += s;
+    if (this.asking) return null;
+    for (const [k, v] of [['stand', this.sat], ['water', this.dry]]) {
+      const c = this.settings[k];
+      if (c.on && v >= c.min * 60 + this.due[k]) { this.asking = k; return k; }
+    }
+    return null;
+  }
+  answer(ms, kind, done) {
+    if (this.asking === kind) this.asking = null;
+    const v = kind === 'stand' ? 'sat' : 'dry';
+    if (done) { this[v] = 0; this.due[kind] = 0; this.day(ms)[kind]++; }
+    else this.due[kind] = Math.max(0, this[v] - this.settings[kind].min * 60) + SNOOZE;
+  }
+  addTag(name) { name = String(name).trim().slice(0, 40); if (!name || this.settings.tags.includes(name)) return false; this.settings.tags.push(name); return true; }
+  removeTag(name) { this.settings.tags = this.settings.tags.filter(t => t !== name); if (this.tag === name) this.tag = null; } // history is kept
+  setReminder(kind, on, min) { const c = this.settings[kind]; if (!c) return; c.on = !!on; min = Math.round(+min); if (min >= 5 && min <= 240) c.min = min; this.due[kind] = 0; }
+  summary(ms) {
+    const d = this.day(ms), sum = x => Object.values(x.tags).reduce((a, b) => a + b, 0), week = [];
+    for (let i = 6; i >= 0; i--) { const t = new Date(ms); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - i); const k = dayKey(+t), x = this.days[k]; week.push({day: k, tagged: x ? sum(x) : 0, total: x ? x.total : 0}); }
+    return {tag: this.tag, settings: this.settings, today: {...d, tagged: sum(d)}, week};
+  }
+}
+module.exports = {Tracker, dayKey};

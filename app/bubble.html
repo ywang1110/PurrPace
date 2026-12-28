@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>瞧瞧</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:13.5px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;color:#4b3f57;user-select:none;cursor:default}
+#b{position:absolute;inset:6px 12px 14px;background:#fffdfb;border:1.5px solid #d9cbe6;border-radius:18px;padding:11px 14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+#t{position:absolute;width:13px;height:13px;background:#fffdfb;border:solid #d9cbe6;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.r{display:flex;gap:8px}button{flex:1;font:inherit;font-weight:600;border:0;border-radius:11px;padding:5px 6px;background:#efe8f5;color:#5d4a70;cursor:pointer}
+#y{background:#8a6aa8;color:#fff}button:active{transform:scale(.97)}
+</style><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div><i id="t"></i>
+<script>
+const $ = i => document.getElementById(i);
+pet.on('say', m => { $('s').textContent = m.text; $('y').textContent = m.yes; $('n').textContent = m.no; });
+pet.on('place', p => {
+  const s = $('t').style, down = p.side === 'below';
+  s.bottom = down ? '8px' : ''; s.top = down ? '' : '50px';
+  s.left = down ? Math.min(Math.max(p.at, 34), innerWidth - 46) + 'px' : p.side === 'left' ? '6px' : '';
+  s.right = p.side === 'right' ? '6px' : ''; s.transform = `rotate(${down ? 45 : p.side === 'left' ? 135 : -45}deg)`;
+});
+$('y').onclick = () => pet.send('answer', true); $('n').onclick = () => pet.send('answer', false);
+</script>
