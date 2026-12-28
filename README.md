@@ -1,72 +1,64 @@
+<div align="center">
+
 # PurrPace
 
-[中文说明](README.zh-CN.md)
+**A tiny kitten who lives on your Mac, keeps you company while you work, and tells you when it's time for a break.**
 
-A realistic 3D kitten that lives on your Mac desktop. Her name is Qiaoqiao (瞧瞧, "take a look"). She keeps you company, records how long you really use the computer, and reminds you to stand up and drink water.
+[中文](README.zh-CN.md) · [Bring her home](#bring-her-home) · [MIT License](LICENSE)
 
-![Qiaoqiao waving and licking her paw](docs/demo.gif)
+<img src="docs/hero.gif" width="860" alt="Qiaoqiao sits beside a code editor, reminds you to drink water, then licks her paw">
 
-## What she does
+</div>
 
-- **Plays with you.** Click her and she waves or licks her paw. Drag her anywhere; she remembers the spot. Clicks on the empty area around her go through to whatever is behind.
-- **Sounds like a kitten.** Real recordings: a mew when you click, a chirp when you pick her up, a call with each reminder. Stroke her with the pointer and she purrs. Volume and mute are in her menu.
-- **Records real time, not a fixed timer.** Pick a tag such as LeetCode or System Design. Time only counts while you use the mouse or keyboard, and stops after 3 minutes without input. Add or remove tags as you like.
-- **Reminds you to stand** after 50 minutes of continuous use. Being away for 5 minutes counts as a break.
-- **Reminds you to drink water** after every 60 minutes of use. You can change or turn off both reminders.
-- **Shows your day**: time per tag, the last 7 days, and how often you stood up and drank.
+Meet **Qiaoqiao** (瞧瞧, "take a look"). She has big shiny eyes, a lavender bow and very soft fur, rendered strand by strand. She sits on your desktop while you study, code or prepare for that interview. Long days feel shorter with a kitten next to you.
 
-<img src="docs/panel.png" width="320" alt="The Today panel with sample data">
+## She answers when you say hi
 
-The menus and the panel are in Chinese for now.
+<table>
+<tr>
+<td width="50%"><img src="docs/wave.gif" alt="Qiaoqiao tilts her head and waves"></td>
+<td width="50%"><img src="docs/lick.gif" alt="Qiaoqiao closes her eyes and licks her paw"></td>
+</tr>
+<tr>
+<td align="center"><b>Click her</b><br>She mews, tilts her head and waves.</td>
+<td align="center"><b>Leave her be</b><br>She washes her paw, eyes closed, perfectly happy.</td>
+</tr>
+</table>
 
-## Install
+🐾 **Stroke her** with your pointer and she purrs.<br>
+🎀 **Pick her up** and put her anywhere. She chirps, and remembers her favourite spot.<br>
+🔈 **Real kitten voices**, as loud or as quiet as you like.
 
-You need a Mac. It has been run on an Intel Mac with macOS 14. The installer also picks the Apple silicon build, but nobody has tested that yet.
+## She knows how long you really worked
+
+<img src="docs/panel.png" width="720" alt="The Today panel with time per tag and the last seven days">
+
+Pick what you're doing, and the time ticks away in your menu bar, second by second. Step away and she stops counting, so an hour on the clock is an hour you were really there. No rigid 25-minute rounds.
+
+Make your own tags, see where today went, and look back over your week.
+
+## She looks after you
+
+- 🧍 **Been sitting too long?** She waves and asks you to stretch with her.
+- 💧 **Forgot to drink?** She reminds you to take a sip.
+- 🌙 **Busy right now?** Tell her "in 10 minutes". She'll wait.
+
+You choose how often she asks.
+
+## Your time stays yours
+
+No account, no cloud, no tracking. Everything she remembers stays on your Mac.
+
+## Bring her home
+
+Open Terminal on your Mac and paste:
 
 ```bash
-git clone https://github.com/ywang1110/PurrPace.git
-cd PurrPace
-bash install.sh
-open ~/Applications/瞧瞧.app
+git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/瞧瞧.app
 ```
 
-The script downloads Electron (about 125 MB) from its official GitHub release, checks its checksum, and builds the app in `~/Applications`. To update, run `git pull` and then `bash install.sh` again. Your records are kept.
+A minute later she's in the corner of your screen. Right-click her, or click 🐱 in the menu bar, for everything else. Her menus are in Chinese.
 
-She has no Dock icon. Right-click her, or click 🐱 in the menu bar, to choose a tag, open the panel, change her size and sound, or quit. The panel also has a "start at login" switch.
+If she made your day a little softer, give her a ⭐ and share her with a friend who works too hard.
 
-## Privacy
-
-Everything stays on your Mac. The app makes no network requests and does not record what you type or which apps you use. It only asks macOS how many seconds have passed since the last input. Records are in `~/Library/Application Support/瞧瞧/time.json`.
-
-## Uninstall
-
-Quit her, then delete `~/Applications/瞧瞧.app` and `~/Library/Application Support/瞧瞧`.
-
-## Development
-
-```bash
-npm install
-npm start     # run without installing
-npm test      # time tracking and reminder rules
-```
-
-| Path | What it is |
-| --- | --- |
-| `app/main.js` | Windows, menus, reminders, saving |
-| `app/tracker.js` | Time and reminder rules, independent of Electron |
-| `app/pet.*`, `app/bubble.html`, `app/panel.*` | The kitten, her speech bubble, the panel |
-| `render/` | The Blender (Cycles) scene, written in Python, that renders her clips |
-
-The kitten is not drawn live. Each action is a 4-second transparent video that starts and ends in the same pose, which keeps CPU use low. To render a clip again, install `render/requirements.txt` with Python 3.13 and run `bash render/render.sh lick`. It takes about 35 minutes on 4 CPU cores. The included clips also took face markings from a reference photo that is not in this repository, so a new render looks slightly different unless you pass your own with `REF=photo.png`; the photo has to be framed as `cat.py` expects.
-
-## Ideas for later
-
-More actions (sleeping, being petted, drinking), more pets that play together, and an English interface.
-
-## Credits
-
-The mews are recordings by Joseph Sardin from [BigSoundBank](https://bigsoundbank.com/), released under CC0, taken from [spank-kitten-sounds](https://github.com/aurthur/spank-kitten-sounds). The purr is synthesised.
-
-## License
-
-[MIT](LICENSE)
+<sub>Curious how she's made? See [how it works](docs/DEVELOPMENT.md).</sub>

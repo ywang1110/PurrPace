@@ -1,70 +1,64 @@
+<div align="center">
+
 # PurrPace
 
-[English](README.md)
+**一只住在 Mac 桌面上的小奶猫。你忙的时候它陪着你，该休息了它会叫你。**
 
-一只住在 Mac 桌面上的真实感 3D 小猫，名字叫**瞧瞧**（“瞧一瞧”的瞧）。它陪着你，记录你真正用电脑的时间，也提醒你站起来、喝点水。
+[English](README.md) · [带它回家](#带它回家) · [MIT 许可](LICENSE)
 
-![瞧瞧招手和舔爪子](docs/demo.gif)
+<img src="docs/hero.gif" width="860" alt="瞧瞧坐在代码窗口旁边，提醒你喝水，然后舔舔爪子">
 
-## 它会做什么
+</div>
 
-- **陪你玩**：点它一下，它会招手或舔爪子。按住可以拖到任何地方，它会记住位置。点它周围的空白处，会直接点到后面的窗口。
-- **会发出小奶猫的声音**：用的是真实录音。点它会喵一声，拎起来会短短叫一下，提醒时会叫你。用鼠标来回摸它，它会打呼噜。音量和静音在菜单里。
-- **记录真实时间，不是固定时长的番茄钟**：选一个标签，比如 LeetCode 或 System Design。只有你在用鼠标或键盘时才计时，3 分钟没有操作就停。标签可以自己增删。
-- **提醒站立**：连续用电脑 50 分钟后提醒。离开 5 分钟就算休息过。
-- **提醒喝水**：每用电脑 60 分钟提醒一次。两种提醒都可以改时间或关掉。
-- **看看今天**：各标签的时间、最近 7 天、今天站了几次、喝了几次水。
+它叫**瞧瞧**，“瞧一瞧”的瞧。大眼睛亮晶晶的，系着淡紫色蝴蝶结，一身软乎乎的毛，每一根都是单独渲染出来的。你刷题、写代码、准备面试的时候，它就坐在桌面上陪你。有只小猫在旁边，再长的一天也没那么难熬。
 
-<img src="docs/panel.png" width="320" alt="“今天”面板，图中是示例数据">
+## 你理它，它就理你
 
-## 安装
+<table>
+<tr>
+<td width="50%"><img src="docs/wave.gif" alt="瞧瞧歪头招手"></td>
+<td width="50%"><img src="docs/lick.gif" alt="瞧瞧闭着眼睛舔爪子"></td>
+</tr>
+<tr>
+<td align="center"><b>点它一下</b><br>喵一声，歪着头朝你招手。</td>
+<td align="center"><b>让它自己待着</b><br>眯起眼睛，认认真真舔爪子。</td>
+</tr>
+</table>
 
-需要一台 Mac。目前在 Intel 芯片、macOS 14 上运行过。安装脚本也会自动选择 Apple 芯片的版本，但还没有人测试过。
+🐾 **摸摸它**：鼠标在它身上来回滑，它会打呼噜。<br>
+🎀 **抱它换个地方**：它会轻轻叫一声，还会记住自己喜欢的位置。<br>
+🔈 **真实的小猫叫声**：大声、小声、安静，都听你的。
+
+## 它知道你真正努力了多久
+
+<img src="docs/panel.png" width="720" alt="“今天”面板，显示各标签时间和最近 7 天">
+
+选好正在做的事，时间就在菜单栏里一秒一秒往前走。你离开了，它就停下来，所以记下的一小时，就是你真的在用功的一小时。不用被 25 分钟一轮的番茄钟赶着走。
+
+标签可以自己定。今天的时间花在哪儿、这一周过得怎么样，打开就能看到。
+
+## 它也在照顾你
+
+- 🧍 **坐太久了？** 它会招手，叫你起来伸个懒腰。
+- 💧 **忘了喝水？** 它会提醒你喝一口。
+- 🌙 **正忙着？** 跟它说“10 分钟后”，它会乖乖等。
+
+多久提醒一次，你说了算。
+
+## 你的时间只属于你
+
+不用注册，不上传，不追踪。它记住的一切都只留在你的 Mac 上。
+
+## 带它回家
+
+在 Mac 上打开“终端”，粘贴这一行：
 
 ```bash
-git clone https://github.com/ywang1110/PurrPace.git
-cd PurrPace
-bash install.sh
-open ~/Applications/瞧瞧.app
+git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/瞧瞧.app
 ```
 
-脚本会从 Electron 的 GitHub 官方发布页下载约 125 MB，核对校验值，再把应用装到 `~/Applications`。更新时先 `git pull`，再运行一次 `bash install.sh`，你的记录会保留。
+过一会儿，它就坐在你的屏幕角落了。右键点它，或者点菜单栏的 🐱，就能找到其他功能。
 
-瞧瞧不在程序坞里显示。右键点它，或者点菜单栏的 🐱，可以选标签、打开面板、调大小、调声音或退出。面板里也可以打开“开机时自动启动”。
+如果它让你今天的心情软了一点，给它点个 ⭐，也把它介绍给那个总是太拼的朋友吧。
 
-## 隐私
-
-所有数据都留在你的 Mac 上。应用不联网，也不记录你输入了什么、用了哪些软件，只向系统询问距离上次操作过了多少秒。记录保存在 `~/Library/Application Support/瞧瞧/time.json`。
-
-## 卸载
-
-先退出瞧瞧，再删除 `~/Applications/瞧瞧.app` 和 `~/Library/Application Support/瞧瞧`。
-
-## 开发
-
-```bash
-npm install
-npm start     # 不安装，直接运行
-npm test      # 测试计时和提醒规则
-```
-
-| 路径 | 内容 |
-| --- | --- |
-| `app/main.js` | 窗口、菜单、提醒、保存 |
-| `app/tracker.js` | 计时和提醒规则，不依赖 Electron |
-| `app/pet.*`、`app/bubble.html`、`app/panel.*` | 小猫、气泡、面板 |
-| `render/` | 用 Python 写的 Blender（Cycles）场景，用来渲染动作 |
-
-小猫不是实时绘制的。每个动作都是一段 4 秒的透明视频，开头和结尾姿势相同，所以很省 CPU。想重新渲染，用 Python 3.13 安装 `render/requirements.txt`，再运行 `bash render/render.sh lick`，4 核 CPU 大约要 35 分钟。仓库里的动画还参考了一张照片的脸部花纹，照片没有放进来，所以重新渲染的样子会略有不同。也可以用 `REF=照片.png` 传入自己的照片，构图需要符合 `cat.py` 里的位置。
-
-## 以后想做
-
-更多动作（睡觉、被摸、喝水）、多只宠物一起玩、英文界面。
-
-## 致谢
-
-喵叫声来自 [BigSoundBank](https://bigsoundbank.com/)，由 Joseph Sardin 录制，以 CC0 发布，取自 [spank-kitten-sounds](https://github.com/aurthur/spank-kitten-sounds)。呼噜声是合成的。
-
-## 许可
-
-[MIT](LICENSE)
+<sub>想知道它是怎么做出来的？看看[制作说明](docs/DEVELOPMENT.md)。</sub>
