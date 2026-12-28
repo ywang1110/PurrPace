@@ -6,17 +6,18 @@ const rest = new Image(); rest.id = 'rest'; rest.src = blob('rest.png', 'image/p
 // ---- clips ----
 // wave, lick, drink, bat and enjoy start and end in the rest pose. doze leads into the sleep loop; wake leads back to rest.
 const clips = {};
-for (const name of ['wave', 'lick', 'drink', 'bat', 'enjoy', 'doze', 'sleep', 'wake']) {
+for (const name of ['wave', 'lick', 'drink', 'bat', 'enjoy', 'idle', 'doze', 'sleep', 'wake']) {
   if (!pet.has(name + '.webm')) continue; // a pet does not need every clip
   const v = document.createElement('video');
   v.muted = true; v.preload = 'auto'; v.loop = name === 'sleep'; v.src = blob(name + '.webm', 'video/webm');
   v.onended = () => { if (now === v) ended(name); };
   document.body.append(v); clips[name] = v;
 }
-let now = null, last = 'lick', timer, frozen = false, napping = false, freeze;
+let now = null, last = 'lick', timer, frozen = false, quiet = false, napping = false, freeze;
 const asleep = () => now === clips.doze || now === clips.sleep;
 const zzz = on => document.body.classList.toggle('zzz', on);
-function schedule() { clearTimeout(timer); if (!frozen && !napping) timer = setTimeout(() => play(), 20000 + Math.random() * 25000); }
+function schedule() { clearTimeout(timer); if (!frozen && !napping) timer = setTimeout(quiet ? fidget : () => play(), quiet ? 6000 + Math.random() * 10000 : 20000 + Math.random() * 25000); }
+function fidget() { if (clips.idle && !now) show('idle'); else schedule(); } // while you concentrate: only the tail and a little of the head
 function hide(v) { v.style.visibility = 'hidden'; v.pause(); v.currentTime = 0; }
 function stop() {
   clearTimeout(freeze); zzz(false);
@@ -50,12 +51,13 @@ function play(name = pick(['wave', 'lick', 'drink'].filter(n => n !== last && cl
   if (frozen) return;
   if (sound) say(sound);
   if (asleep()) return wake();
-  if (now) return;
+  if (now && now !== clips.idle) return;
   if (!clips[name]) name = 'wave';
   last = name; show(name);
 }
 pet.onPlay(({name, sound}) => play(name, sound));
 pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.doze) return; napping = true; clearTimeout(timer); if (!now) show('doze'); });
+pet.on('quiet', on => { if (on === quiet) return; quiet = on; if (!now) schedule(); });
 pet.onSleep(on => { frozen = on; if (on) { napping = false; pet.send('woke'); } purr(false); stop(); }); // screen locked
 
 // ---- sounds ----
@@ -152,8 +154,8 @@ function petting(e, on) { // stroking her back and forth, without a button, make
   if (on && d < 300) stroke += Math.hypot(e.screenX - lastMove.x, e.screenY - lastMove.y) / innerWidth; // in cat widths; just passing over is about one
   lastMove = {t, x: e.screenX, y: e.screenY};
   if (stroke < 1.2) return;
-  if (toy.kind === 'wand') { if (!now) { stroke = 0; play('bat'); } return; } // a lively wand gets swatted
-  stroking = true; purr(true); toy.love(); if (!now && !frozen && !napping && clips.enjoy) show('enjoy');
+  if (toy.kind === 'wand') { if (!now || now === clips.idle) { stroke = 0; play('bat'); } return; } // a lively wand gets swatted
+  stroking = true; purr(true); toy.love(); if ((!now || now === clips.idle) && !frozen && !napping && clips.enjoy) show('enjoy');
   clearTimeout(petEnd); petEnd = setTimeout(() => { stroke = 0; stroking = false; purr(false); }, 900);
 }
 addEventListener('mousemove', e => {
@@ -167,5 +169,5 @@ addEventListener('mouseup', () => { if (release()) play(toy.kind === 'wand' ? 'b
 addEventListener('mouseleave', () => { toy.hide(); if (!down) setHit(false); });
 addEventListener('contextmenu', e => { e.preventDefault(); if (onCat(e)) { release(); pet.send('menu'); } });
 rest.onload = () => setHit(false);
-setTimeout(() => play('wave'), 1500);
+setTimeout(() => { if (!quiet) play('wave'); }, 1500);
 schedule();

@@ -52,6 +52,7 @@ const clock = s => { // 05:09, then 1:05:09 from one hour on
 function refresh() {
   const s = tracker.summary(Date.now());
   if (tray) { tray.setTitle(s.tag ? `${s.running ? '🐱' : '💤'} ${clock(s.today.tags[s.tag] || 0)}` : '🐱', {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}：${s.tag ? '正在记录 ' + s.tag : '没有在记录标签'}`); }
+  if (win && !win.isDestroyed()) win.webContents.send('quiet', !!s.tag);
   if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, name: state.name, login: app.getLoginItemSettings().openAtLogin});
 }
 function setTag(name) { tracker.setTag(name); state.tag = tracker.tag; save(); hideBubble('hello'); refresh(); }

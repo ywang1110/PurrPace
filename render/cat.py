@@ -509,7 +509,10 @@ def key_enjoy(i): # 3 s: closes her eyes and leans into the brush, two slow stro
     t=i/FPS;w=2*math.pi*t/3;k=track(t,(0,0),(.45,1),(2.5,1),(3,0));s_=math.sin(2*math.pi*(t-.45)/1.03)*track(t,(.4,0),(.65,1),(2.3,1),(2.55,0))
     return act(yaw=4*k+3*s_,pit=-9*k+2*s_,roll=-7*k-4*s_,blink=track(t,(.05,0),(.38,1),(2.55,1),(2.85,0)),br=1.3*math.sin(w),lean=1.6*k+1.2*s_,ears={-1:(-11*k-3*s_,-6*k),1:(-11*k+3*s_,-6*k)},
         ty=[a+(1-math.cos(w))/2*g*math.sin(2*w-f_) for a,g,f_ in zip(REST_TAIL,(4,7,9),(0,.7,1.4))])
-key={'lick':key_lick,'bat':key_bat,'enjoy':key_enjoy,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
+def key_idle(i): # 4 s: barely moving, for when you concentrate
+    t=i/FPS;w=2*math.pi*t/TL;env=(1-math.cos(w))/2;bl=track(t,(2.45,0),(2.58,1),(2.66,1),(2.84,0));e=track(t,(1.2,0),(1.3,1),(1.45,0))
+    return act(yaw=3.2*math.sin(w)*env,pit=1.2*env,roll=-2.4*env,blink=bl,gx=2*math.sin(w)*env,br=math.sin(w),ears={-1:(0,0),1:(9*e,-3*e)},ty=[a+env*g*math.sin(2*w-f_) for a,g,f_ in zip(REST_TAIL,(5,9,13),(0,.7,1.4))])
+key={'idle':key_idle,'lick':key_lick,'bat':key_bat,'enjoy':key_enjoy,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
 if FRAMES:
     import os;os.makedirs(out,exist_ok=True);bpy.data.objects['set'].hide_render=True
     v=np.array([[x,-2.045,z] for z in(-6,6) for x in(-8,8)],float);pl=mk('ground',v,np.array([[0,1,3,2]]),fl);pl.is_shadow_catcher=True

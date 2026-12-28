@@ -5,6 +5,6 @@ contextBridge.exposeInMainWorld('pet', {
   has: name => fs.existsSync(path.join(__dirname, path.basename(name))),
   send: (ch, v) => { if (['hit', 'drag-start', 'drag-move', 'drag-end', 'menu', 'answer', 'edit', 'woke'].includes(ch)) ipcRenderer.send(ch, v); },
   onPlay: f => ipcRenderer.on('play', (_, n) => f(n)),
-  on: (ch, f) => { if (['say', 'place', 'data', 'nap', 'volume', 'toy', 'focus'].includes(ch)) ipcRenderer.on(ch, (_, v) => f(v)); },
+  on: (ch, f) => { if (['say', 'place', 'data', 'nap', 'volume', 'toy', 'focus', 'quiet'].includes(ch)) ipcRenderer.on(ch, (_, v) => f(v)); },
   onSleep: f => ipcRenderer.on('sleep', (_, v) => f(v)),
 });
