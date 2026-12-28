@@ -499,7 +499,17 @@ def key_drink(i):
     env=track(t,(0,0),(1.2,1),(2.8,1),(4,0))
     return act(pit=DP*k-2.5*lap,yaw=3*k,roll=-3*k,blink=bl,br=math.sin(w),paw=(0,0,0,0),tongue=(.95*float(ss(0,.3,ph)*ss(1,.7,ph))*on_,.1),ears={-1:(-6*k,-4*k),1:(-6*k,-4*k)},ty=[a+env*g*math.sin(3*w-f_) for a,g,f_ in zip(REST_TAIL,(5,8,12),(0,.7,1.4))])
 DP=float(os.environ.get('DP','42'))
-key={'lick':key_lick,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
+def key_bat(i): # 2.5 s: spots the toy, reaches up and swats at it twice
+    t=i/FPS;w=2*math.pi*t/2.5
+    k=track(t,(.12,0),(.50,1.04),(.60,1),(1.70,1),(2.25,0));on_=track(t,(.5,0),(.62,1),(1.55,1),(1.72,0));s_=math.sin(2*math.pi*(t-.6)/.52)*on_
+    lk=track(t,(.0,0),(.16,1),(1.85,1),(2.2,0));hd=track(t,(.08,0),(.40,1),(1.8,1),(2.4,0));bl=track(t,(2.02,0),(2.12,1),(2.17,1),(2.32,0))
+    return act(yaw=-7*hd+2*s_,pit=-7*hd+2.5*s_,roll=6*hd-2*s_,blink=bl,gx=-7*lk+3*s_,gy=5*lk,br=math.sin(w),lean=-2.2*hd,ears={-1:(9*hd+4*s_,-5*hd),1:(9*hd-4*s_,-5*hd)},
+        paw=(-(58+9*s_)*k,-(74-22*s_)*k,(30-34*s_)*k,(-8+13*s_)*k),ty=[a+(1-math.cos(w))/2*g*math.sin(3*w-f_) for a,g,f_ in zip(REST_TAIL,(5,8,10),(0,.7,1.4))])
+def key_enjoy(i): # 3 s: closes her eyes and leans into the brush, two slow strokes
+    t=i/FPS;w=2*math.pi*t/3;k=track(t,(0,0),(.45,1),(2.5,1),(3,0));s_=math.sin(2*math.pi*(t-.45)/1.03)*track(t,(.4,0),(.65,1),(2.3,1),(2.55,0))
+    return act(yaw=4*k+3*s_,pit=-9*k+2*s_,roll=-7*k-4*s_,blink=track(t,(.05,0),(.38,1),(2.55,1),(2.85,0)),br=1.3*math.sin(w),lean=1.6*k+1.2*s_,ears={-1:(-11*k-3*s_,-6*k),1:(-11*k+3*s_,-6*k)},
+        ty=[a+(1-math.cos(w))/2*g*math.sin(2*w-f_) for a,g,f_ in zip(REST_TAIL,(4,7,9),(0,.7,1.4))])
+key={'lick':key_lick,'bat':key_bat,'enjoy':key_enjoy,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
 if FRAMES:
     import os;os.makedirs(out,exist_ok=True);bpy.data.objects['set'].hide_render=True
     v=np.array([[x,-2.045,z] for z in(-6,6) for x in(-8,8)],float);pl=mk('ground',v,np.array([[0,1,3,2]]),fl);pl.is_shadow_catcher=True

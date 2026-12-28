@@ -1,4 +1,4 @@
-// 瞧瞧 desktop pet: a transparent always-on-top window that plays pre-rendered clips.
+// PurrPace desktop pet: a transparent always-on-top window that plays pre-rendered clips.
 const {app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, powerMonitor, screen, session} = require('electron');
 const fs = require('fs'), path = require('path');
 const {Tracker} = require('./tracker.js');
@@ -6,9 +6,21 @@ const mac = process.platform === 'darwin';
 const VOLUME = {正常: .5, 轻一点: .2, 关: 0};
 const SIZES = {小: 160, 中: 240, 大: 340};
 const saveFile = () => path.join(app.getPath('userData'), 'state.json');
-let win, tray, bubble, panel, tracker, drag = null, locked = false, napping = false, state = {size: '中', sound: '正常'};
+let win, tray, bubble, panel, tracker, drag = null, locked = false, napping = false, away = false, state = {size: '中', sound: '正常', toy: '自动', name: ''};
 
-const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; if (!(state.sound in VOLUME)) state.sound = '正常'; };
+const TOYS = {自动: 'auto', 逗猫棒: 'wand', 梳子: 'comb', 普通鼠标: 'none'};
+const has = clip => fs.existsSync(path.join(__dirname, clip + '.webm'));
+const petName = () => state.name || '它';
+// The first versions kept their data in a folder named after the first pet.
+function migrate() {
+  const old = path.join(app.getPath('appData'), '瞧瞧'), now = app.getPath('userData');
+  if (fs.existsSync(path.join(now, 'time.json')) || !fs.existsSync(path.join(old, 'time.json'))) return;
+  fs.mkdirSync(now, {recursive: true});
+  for (const f of ['time.json', 'state.json']) if (fs.existsSync(path.join(old, f))) fs.copyFileSync(path.join(old, f), path.join(now, f));
+  let s = {}; try { s = JSON.parse(fs.readFileSync(saveFile(), 'utf8')); } catch {}
+  fs.writeFileSync(saveFile(), JSON.stringify({...s, name: s.name || '瞧瞧'}));
+}
+const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; if (!(state.sound in VOLUME)) state.sound = '正常'; if (!(state.toy in TOYS)) state.toy = '自动'; };
 const save = () => { const b = win.getBounds(); Object.assign(state, {x: b.x, y: b.y}); fs.writeFileSync(saveFile(), JSON.stringify(state)); };
 
 // Keep the whole cat on whichever display the given bounds are nearest to.
@@ -39,22 +51,24 @@ const clock = s => { // 05:09, then 1:05:09 from one hour on
 };
 function refresh() {
   const s = tracker.summary(Date.now());
-  if (tray) { tray.setTitle(s.tag ? `${s.running ? '🐱' : '💤'} ${clock(s.today.tags[s.tag] || 0)}` : '🐱', {fontType: 'monospacedDigit'}); tray.setToolTip(s.tag ? `瞧瞧：正在记录 ${s.tag}` : '瞧瞧：没有在记录标签'); }
-  if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, login: app.getLoginItemSettings().openAtLogin});
+  if (tray) { tray.setTitle(s.tag ? `${s.running ? '🐱' : '💤'} ${clock(s.today.tags[s.tag] || 0)}` : '🐱', {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}：${s.tag ? '正在记录 ' + s.tag : '没有在记录标签'}`); }
+  if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, name: state.name, login: app.getLoginItemSettings().openAtLogin});
 }
-function setTag(name) { tracker.setTag(name); hideBubble('hello'); refresh(); }
+function setTag(name) { tracker.setTag(name); state.tag = tracker.tag; save(); hideBubble('hello'); refresh(); }
 function tick() {
   const e = tracker.tick(Date.now(), powerMonitor.getSystemIdleTime(), locked);
   if (e === 'dismiss') hideBubble();
   else if (e) remind(e);
   refresh();
   const {tag, running, today} = tracker.summary(Date.now());
+  if (running === away && !locked) { away = !running; nap(away); } // dozes off when you leave and wakes when you are back
   const shown = tag && running ? today.tags[tag] || 0 : 0;
   setTimeout(tick, Math.max(200, 1010 - shown % 1 * 1000)); // wake just after the shown second changes, so none is skipped
 }
 
 // ---- speech bubble ----
 const SAY = {
+  name: () => ({text: '你好呀！给我起个名字吧', yes: '起名字', no: '以后再说'}),
   stand: () => ({text: `已经连续用电脑 ${Math.round(tracker.sat / 60)} 分钟啦，站起来陪我伸个懒腰吧`, yes: '站起来了', no: '10 分钟后'}),
   water: () => ({text: '该喝水啦，喝一口再继续', yes: '喝了', no: '10 分钟后'}),
   hello: () => ({text: '今天想先做什么？我帮你记时间', yes: '选标签', no: '先不用'}),
@@ -72,15 +86,16 @@ function placeBubble() {
 }
 function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); }
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
-function remind(kind) { showBubble(kind); play('wave', 'call'); }
+function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', 'call'); }
 
-function openPanel() {
-  if (panel && !panel.isDestroyed()) { panel.show(); app.focus({steal: true}); return; }
-  panel = new BrowserWindow({width: 380, height: 640, title: '瞧瞧', resizable: true, minWidth: 340, minHeight: 420, fullscreenable: false, show: false,
+function openPanel(focus) {
+  const ready = () => { panel.show(); app.focus({steal: true}); if (focus === 'name') panel.webContents.send('focus', 'name'); };
+  if (panel && !panel.isDestroyed()) return ready();
+  panel = new BrowserWindow({width: 380, height: 640, title: 'PurrPace', resizable: true, minWidth: 340, minHeight: 420, fullscreenable: false, show: false,
     backgroundColor: '#fbf8fd', webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false}});
   panel.setMenuBarVisibility(false);
   panel.loadFile(path.join(__dirname, 'panel.html'));
-  panel.webContents.once('did-finish-load', () => { refresh(); panel.show(); app.focus({steal: true}); });
+  panel.webContents.once('did-finish-load', () => { refresh(); ready(); });
 }
 
 const play = (name, sound) => win.webContents.send('play', {name, sound});
@@ -91,15 +106,19 @@ const menu = () => Menu.buildFromTemplate([
     ...tracker.settings.tags.map(n => ({label: n, type: 'radio', checked: tracker.tag === n, click: () => setTag(n)})),
     {type: 'separator'}, {label: '停止记录标签', enabled: !!tracker.tag, click: () => setTag(null)},
   ]},
-  {label: '今天的时间和设置…', click: openPanel},
+  {label: '今天的时间和设置…', click: () => openPanel()},
+  {label: state.name ? '改名字…' : '起名字…', click: () => openPanel('name')},
   {type: 'separator'},
   {label: '招手', click: () => play('wave', 'meow')},
   {label: '舔爪子', click: () => play('lick')},
+  ...(has('drink') ? [{label: '喝水', click: () => play('drink')}] : []),
+  ...(has('doze') ? [{label: '睡一会儿', click: () => nap(true)}] : []),
   {type: 'separator'},
   {label: '大小', submenu: Object.keys(SIZES).map(n => ({label: n, type: 'radio', checked: state.size === n, click: () => setSize(n)}))},
+  {label: '鼠标变成', submenu: Object.keys(TOYS).map(n => ({label: n, type: 'radio', checked: state.toy === n, click: () => { state.toy = n; save(); win.webContents.send('toy', TOYS[n]); }}))},
   {label: '声音', submenu: Object.keys(VOLUME).map(n => ({label: n, type: 'radio', checked: state.sound === n, click: () => setSound(n)}))},
   {type: 'separator'},
-  {label: '让瞧瞧休息（退出）', click: () => app.quit()},
+  {label: `让${petName()}休息（退出）`, click: () => app.quit()},
 ]);
 
 function create() {
@@ -108,7 +127,7 @@ function create() {
   const b = clamp({x: state.x ?? a.x + a.width - w - 40, y: state.y ?? a.y + a.height - h, width: w, height: h});
   win = new BrowserWindow({...b, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
     fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required'}});
-  win.webContents.once('did-finish-load', () => win.webContents.send('volume', VOLUME[state.sound]));
+  win.webContents.once('did-finish-load', () => { win.webContents.send('volume', VOLUME[state.sound]); win.webContents.send('toy', TOYS[state.toy]); });
   if (mac) win.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
   win.loadFile(path.join(__dirname, 'pet.html'));
   win.once('ready-to-show', () => win.showInactive());
@@ -117,7 +136,7 @@ function create() {
     fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false}});
   if (mac) bubble.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
   bubble.loadFile(path.join(__dirname, 'bubble.html'));
-  bubble.webContents.once('did-finish-load', () => setTimeout(() => { if (!tracker.tag && !bubbleKind) showBubble('hello'); }, 6000));
+  bubble.webContents.once('did-finish-load', () => setTimeout(() => { if (bubbleKind) return; if (!state.name) showBubble('name'); else if (!tracker.tag) showBubble('hello'); }, 6000));
 }
 
 ipcMain.on('hit', (e, on) => { if (mac) win.setIgnoreMouseEvents(!on, {forward: true}); }); // empty pixels let clicks through
@@ -128,11 +147,12 @@ ipcMain.on('drag-end', () => { if (!drag) return; drag = null; win.setBounds(cla
 ipcMain.on('menu', () => { drag = null; menu().popup({window: win}); });
 ipcMain.on('answer', (e, yes) => {
   const k = bubbleKind; hideBubble();
-  if (k === 'hello') { if (yes) openPanel(); }
-  else if (k) { tracker.answer(Date.now(), k, yes); if (yes) play('lick', 'meow'); saveLog(); refresh(); }
+  if (k === 'hello' || k === 'name') { if (yes) openPanel(k); }
+  else if (k) { tracker.answer(Date.now(), k, yes); if (yes) play(k === 'water' ? 'drink' : 'lick', 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
   tag: v => setTag(v),
+  name: v => { state.name = String(v).trim().slice(0, 20); save(); hideBubble('name'); },
   addTag: v => { if (tracker.addTag(v)) setTag(String(v).trim().slice(0, 40)); },
   removeTag: v => tracker.removeTag(v),
   reminder: v => { tracker.setReminder(v.kind, v.on, v.min); if (tracker.asking === v.kind && !v.on) { tracker.asking = null; hideBubble(v.kind); } },
@@ -146,14 +166,15 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
   if (mac) app.dock.hide();
   session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
-  loadLog();
+  migrate(); loadLog();
   create();
-  if (mac) { tray = new Tray(nativeImage.createEmpty()); tray.setTitle('🐱'); tray.setToolTip('瞧瞧'); tray.on('click', () => tray.popUpContextMenu(menu())); }
+  if (state.tag && Date.now() - (state.quitAt || 0) < 900000) tracker.setTag(state.tag); // a quick restart carries on
+  if (mac) { tray = new Tray(nativeImage.createEmpty()); tray.setTitle('🐱'); tray.setToolTip('PurrPace'); tray.on('click', () => tray.popUpContextMenu(menu())); }
   const rest = on => () => { locked = on; win.webContents.send('sleep', on); };
   tick(); setInterval(saveLog, 60000); refresh();
   powerMonitor.on('lock-screen', rest(true)); powerMonitor.on('suspend', rest(true));
   powerMonitor.on('unlock-screen', rest(false)); powerMonitor.on('resume', rest(false));
   screen.on('display-removed', () => win.setBounds(clamp(win.getBounds())));
 });
-app.on('before-quit', () => { if (tracker) saveLog(); });
+app.on('before-quit', () => { if (!tracker) return; saveLog(); state.quitAt = Date.now(); if (win && !win.isDestroyed()) save(); });
 app.on('window-all-closed', () => app.quit());

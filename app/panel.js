@@ -12,8 +12,9 @@ function draw() {
     sig = s; $('tags').classList.toggle('edit', editing); $('ed').textContent = editing ? '完成' : '删除标签';
     $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', !editing && n === tag ? 'on' : '', n); b.setAttribute('aria-pressed', n === tag); b.onclick = () => editing ? edit('removeTag', n) : edit('tag', n === tag ? null : n); return b; }));
   }
+  if (document.activeElement !== $('pet')) $('pet').value = data.name;
   const rows = Object.entries(today.tags).filter(r => r[1] >= 60).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
-  $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', '点上面的标签开始，瞧瞧会帮你记。')]));
+  $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', `点上面的标签开始，${data.name || '它'}会帮你记。`)]));
   const wm = Math.max(1, ...week.map(d => d.tagged));
   $('week').replaceChildren(...week.map((d, i) => { const c = el('div', d.tagged < 60 ? 'z' : ''), h = el('div', 'c'), b = el('b'); b.style.height = d.tagged / wm * 100 + '%'; h.append(b); c.title = dur(d.tagged); const t = new Date(d.day + 'T12:00'); c.append(el('div', 'num', d.tagged < 60 ? '–' : (d.tagged / 3600).toFixed(1) + 'h'), h, el('div', 'soft', i === 6 ? '今天' : '周' + '日一二三四五六'[t.getDay()])); return c; }));
   for (const k of ['stand', 'water']) { $(k).checked = settings[k].on; if (document.activeElement !== $(k + 'm')) $(k + 'm').value = settings[k].min; }
@@ -24,3 +25,6 @@ $('ed').onclick = () => { editing = !editing; draw(); };
 $('add').onsubmit = e => { e.preventDefault(); if ($('name').value.trim()) edit('addTag', $('name').value); $('name').value = ''; };
 for (const k of ['stand', 'water']) for (const i of [k, k + 'm']) $(i).onchange = () => edit('reminder', {kind: k, on: $(k).checked, min: $(k + 'm').value});
 $('drink').onclick = () => edit('drink'); $('login').onchange = () => edit('login', $('login').checked);
+$('pet').onchange = () => edit('name', $('pet').value);
+$('pet').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('pet').blur(); };
+pet.on('focus', () => { $('pet').focus(); $('pet').select(); });

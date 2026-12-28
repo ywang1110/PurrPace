@@ -6,20 +6,20 @@
 
 [English](README.md) · [带一只回家](#带一只回家) · [MIT 许可](LICENSE)
 
-<img src="docs/hero.gif" width="860" alt="瞧瞧坐在文档旁边，提醒你喝水，然后舔舔爪子">
+<img src="docs/hero.gif" width="860" alt="宠物坐在文档旁边，提醒你喝水，然后舔舔爪子">
 
 </div>
 
 有些日子特别长。PurrPace 在你的屏幕角落放一个软乎乎的小伙伴，让你不用一个人熬过去。
 
-每只宠物都是 3D 建模，毛一根一根渲染出来，好像随时会从屏幕里跳出来。第一只住进来的叫**瞧瞧**，“瞧一瞧”的瞧，大眼睛亮晶晶的，系着淡紫色蝴蝶结。
+每只宠物都是 3D 建模，毛一根一根渲染出来，好像随时会从屏幕里跳出来。它有亮晶晶的大眼睛，系着淡紫色蝴蝶结，只是还没有名字。**名字由你来起。**
 
 ## 你理它，它就理你
 
 <table>
 <tr>
-<td width="50%"><img src="docs/wave.gif" alt="瞧瞧歪头招手"></td>
-<td width="50%"><img src="docs/lick.gif" alt="瞧瞧闭着眼睛舔爪子"></td>
+<td width="50%"><img src="docs/wave.gif" alt="宠物歪头招手"></td>
+<td width="50%"><img src="docs/lick.gif" alt="宠物闭着眼睛舔爪子"></td>
 </tr>
 <tr>
 <td align="center"><b>点它一下</b><br>软软地应一声，歪着头朝你招手。</td>
@@ -27,8 +27,10 @@
 </tr>
 </table>
 
-🐾 **摸摸它**：鼠标在它身上来回滑，它会舒服得打呼噜。<br>
-🎀 **抱它换个地方**：放在哪儿都行，它会记住自己喜欢的位置。<br>
+🪶 **鼠标会变成玩具**：移到它头边就是一根逗猫棒，晃一晃，它就忍不住了。<br>
+🪮 **移到身上就是一把梳子**：轻轻梳毛，它会舒服得打呼噜，还会冒小爱心。<br>
+🎀 **抱它换个地方**：它会在你怀里打呼噜，也会记住自己喜欢的位置。<br>
+🏷️ **给它起个名字**：从此它就是你的了。<br>
 🔈 **真实又温柔的声音**：大声、小声、安静，都听你的。
 
 ## 看见自己真正专注了多久
@@ -56,10 +58,10 @@
 在 Mac 上打开“终端”，粘贴这一行：
 
 ```bash
-git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/瞧瞧.app
+git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/PurrPace.app
 ```
 
-过一会儿，瞧瞧就坐在你的屏幕角落了。右键点它，或者点菜单栏的 🐱，就能找到其他功能。
+过一会儿，它就坐在你的屏幕角落，等你给它起名字了。右键点它，或者点菜单栏的 🐱，就能找到其他功能。
 
 如果今天的心情软了一点，点个 ⭐，也把 PurrPace 分享给那个总是太拼的朋友吧。
 

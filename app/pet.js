@@ -4,9 +4,10 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const rest = new Image(); rest.id = 'rest'; rest.src = blob('rest.png', 'image/png'); document.body.append(rest);
 
 // ---- clips ----
-// wave, lick and drink start and end in the rest pose. doze leads into the sleep loop; wake leads back to rest.
+// wave, lick, drink, bat and enjoy start and end in the rest pose. doze leads into the sleep loop; wake leads back to rest.
 const clips = {};
-for (const name of ['wave', 'lick']) {
+for (const name of ['wave', 'lick', 'drink', 'bat', 'enjoy', 'doze', 'sleep', 'wake']) {
+  if (!pet.has(name + '.webm')) continue; // a pet does not need every clip
   const v = document.createElement('video');
   v.muted = true; v.preload = 'auto'; v.loop = name === 'sleep'; v.src = blob(name + '.webm', 'video/webm');
   v.onended = () => { if (now === v) ended(name); };
@@ -37,18 +38,20 @@ function ended(name) {
     if (!napping) return show('wake');
     show('sleep'); zzz(true);
     freeze = setTimeout(() => { if (now === clips.sleep) now.pause(); }, 600000); // save power on long absences
-  } else { stop(); if (napping) show('doze'); }
+  } else if (name === 'enjoy' && stroking && !napping) show('enjoy'); // as long as the brushing goes on
+  else { stop(); if (napping) show('doze'); }
 }
 function wake() {
   if (!napping) return;
   napping = false; pet.send('woke');
   if (now === clips.sleep) { clearTimeout(freeze); zzz(false); show('wake'); } // while still dozing off, ended() turns to wake
 }
-function play(name = pick(['wave', 'lick'].filter(n => n !== last)), sound) {
+function play(name = pick(['wave', 'lick', 'drink'].filter(n => n !== last && clips[n])), sound) {
   if (frozen) return;
   if (sound) say(sound);
   if (asleep()) return wake();
   if (now) return;
+  if (!clips[name]) name = 'wave';
   last = name; show(name);
 }
 pet.onPlay(({name, sound}) => play(name, sound));
@@ -56,7 +59,7 @@ pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.do
 pet.onSleep(on => { frozen = on; if (on) { napping = false; pet.send('woke'); } purr(false); stop(); }); // screen locked
 
 // ---- sounds ----
-const audio = new AudioContext(), master = audio.createGain(), sounds = {}, groups = {meow: [1, 2, 3, 4, 5, 6].map(i => 'meow' + i), chirp: ['chirp1', 'chirp2', 'chirp3'], call: ['call'], purr: ['purr']};
+const audio = new AudioContext(), master = audio.createGain(), sounds = {}, groups = {meow: [1, 2, 3, 4, 5, 6].map(i => 'meow' + i), call: ['call'], purr: ['purr']};
 master.gain.value = 0; master.connect(audio.destination);
 for (const n of Object.values(groups).flat()) audio.decodeAudioData(pet.file(`sounds/${n}.ogg`).slice().buffer).then(b => { sounds[n] = b; });
 let voice = null, lastMeow = '', purring = null, idleAudio;
@@ -73,8 +76,8 @@ function say(group) {
   lastMeow = n; const v = voice = source(n, 1, .96 + Math.random() * .1);
   v.s.onended = () => { voice = null; rested(); };
 }
-function purr(on) {
-  if (on && !purring && master.gain.value && sounds.purr) { purring = source('purr', 0, 1, true); purring.g.gain.linearRampToValueAtTime(.9, audio.currentTime + .5); }
+function purr(on, gain = .9) {
+  if (on && !purring && master.gain.value && sounds.purr) { purring = source('purr', 0, 1, true); purring.g.gain.linearRampToValueAtTime(gain, audio.currentTime + .5); }
   else if (!on && purring) {
     const p = purring; purring = null; p.g.gain.cancelScheduledValues(audio.currentTime); p.g.gain.setTargetAtTime(0, audio.currentTime, .25);
     p.s.stop(audio.currentTime + 1.2); p.s.onended = rested;
@@ -82,6 +85,55 @@ function purr(on) {
 }
 pet.on('volume', v => { master.gain.value = v; if (!v) purr(false); });
 audio.suspend();
+
+// ---- toys: a feather wand near the head, a comb on the body ----
+const toy = (() => {
+  const el = document.createElement('canvas'), c = el.getContext('2d'), img = {};
+  el.id = 'toy'; document.body.append(el);
+  for (const n of ['comb', 'pom']) { img[n] = new Image(); img[n].src = blob(n + '.png', 'image/png'); }
+  const t = {kind: 'none', mode: 'auto'}, hearts = [];
+  let x = 0, y = 0, px = 0, a = 0, va = 0, tilt = 0, alpha = 0, seen = 0, frame = 0, before = 0, lastHeart = 0;
+  function draw(ms) {
+    const dt = Math.min((ms - before) / 1000, .05); before = ms;
+    const W = innerWidth, k = devicePixelRatio, vx = (x - px) / W / Math.max(dt, .004); px = x;
+    if (el.width !== Math.round(W * k)) { el.width = Math.round(W * k); el.height = Math.round(innerHeight * k); }
+    if (!over && ms - seen > 250) t.hide();
+    alpha += ((t.kind === 'none' ? 0 : 1) - alpha) * Math.min(dt * 14, 1);
+    va += (-95 * a - 5 * va - vx * 9) * dt; a = Math.max(-1.1, Math.min(1.1, a + va * dt)); // the feathers swing behind the pointer
+    tilt += (Math.max(-.35, Math.min(.35, vx * .12)) - tilt) * Math.min(dt * 10, 1);
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, W, innerHeight); c.globalAlpha = alpha;
+    if (shown === 'wand') {
+      const L = W * .20, tx = x + W * .02, ty = y - W * .24, w = W * .23, h = w * 440 / 260;
+      c.lineCap = 'round'; c.strokeStyle = '#b58a62'; c.lineWidth = W * .017; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + W * .5, ty - W * .30); c.stroke();
+      c.strokeStyle = '#e2bd94'; c.lineWidth = W * .006; c.beginPath(); c.moveTo(tx, ty - 1); c.lineTo(tx + W * .5, ty - W * .30 - 1); c.stroke();
+      c.save(); c.translate(tx, ty); c.rotate(a); c.strokeStyle = '#fff'; c.lineWidth = W * .007; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, L * .55); c.stroke();
+      c.drawImage(img.pom, -w / 2, L * .55 - h * .18, w, h); c.restore();
+    } else if (shown === 'comb') { const w = W * .34; c.save(); c.translate(x, y); c.rotate(tilt); c.drawImage(img.comb, -w / 2, -w * .3, w, w * 220 / 320); c.restore(); }
+    for (let i = hearts.length; i--;) {
+      const p = hearts[i], u = (ms - p.t) / 1400; if (u >= 1) { hearts.splice(i, 1); continue; }
+      const s = W * p.s * Math.min(u * 6, 1), hx = p.x + Math.sin(u * 5 + p.r) * W * .02, hy = p.y - u * W * .24;
+      c.globalAlpha = (1 - u) * .95; c.fillStyle = p.c; c.beginPath(); c.moveTo(hx, hy + s * .9); c.bezierCurveTo(hx - s * 1.5, hy - s * .1, hx - s * .7, hy - s, hx, hy - s * .25); c.bezierCurveTo(hx + s * .7, hy - s, hx + s * 1.5, hy - s * .1, hx, hy + s * .9); c.fill();
+    }
+    if (alpha < .02 && t.kind === 'none' && !hearts.length) { frame = 0; alpha = 0; c.clearRect(0, 0, W, innerHeight); return; } // nothing runs while the pointer is away
+    frame = requestAnimationFrame(draw);
+  }
+  let shown = 'comb', over = false;
+  t.move = (e, on) => {
+    if (t.mode === 'none') { t.kind = 'none'; return document.body.classList.remove('toy'); }
+    if (on) {
+      const v = e.clientY / innerHeight; // a little slack, so the toy does not flicker at the border
+      t.kind = shown = t.mode !== 'auto' ? t.mode : v < (shown === 'wand' && alpha > .1 ? .50 : .44) ? 'wand' : 'comb';
+      seen = performance.now();
+    }
+    over = on;
+    x = e.clientX; y = e.clientY; document.body.classList.toggle('toy', t.kind !== 'none');
+    if (t.kind !== 'none' && !frame) { px = x; before = performance.now(); frame = requestAnimationFrame(draw); }
+  };
+  t.hide = () => { over = false; t.kind = 'none'; document.body.classList.remove('toy'); };
+  t.love = () => { const n = performance.now(); if (n - lastHeart < 380) return; lastHeart = n; hearts.push({t: n, x: x + (Math.random() - .5) * innerWidth * .2, y: y - innerWidth * .06, s: .022 + Math.random() * .016, r: Math.random() * 6, c: pick(['#f7a8c0', '#d9b3ee', '#ffc9b5'])}); };
+  pet.on('toy', m => { t.mode = m; t.hide(); });
+  return t;
+})();
 
 // ---- mouse ----
 const cv = document.createElement('canvas'); cv.width = 96; cv.height = 120;
@@ -92,24 +144,27 @@ function onCat(e) {
   g.clearRect(0, 0, 96, 120); g.drawImage(now && now.style.visibility === 'visible' ? now : rest, 0, 0, 96, 120);
   return g.getImageData(x, y, 1, 1).data[3] > 150; // the soft floor shadow stays below this
 }
-let hit = null, down = null, stroke = 0, lastMove = null, petEnd;
+let hit = null, down = null, stroke = 0, lastMove = null, petEnd, stroking = false;
 const setHit = on => { if (on !== hit) { hit = on; pet.send('hit', on); } };
 function petting(e, on) { // stroking her back and forth, without a button, makes her purr
   const t = e.timeStamp, d = lastMove ? t - lastMove.t : 1e4;
   stroke *= Math.exp(-d / 900);
   if (on && d < 300) stroke += Math.hypot(e.screenX - lastMove.x, e.screenY - lastMove.y) / innerWidth; // in cat widths; just passing over is about one
   lastMove = {t, x: e.screenX, y: e.screenY};
-  if (stroke > 1.2) { purr(true); clearTimeout(petEnd); petEnd = setTimeout(() => { stroke = 0; purr(false); }, 900); }
+  if (stroke < 1.2) return;
+  if (toy.kind === 'wand') { if (!now) { stroke = 0; play('bat'); } return; } // a lively wand gets swatted
+  stroking = true; purr(true); toy.love(); if (!now && !frozen && !napping && clips.enjoy) show('enjoy');
+  clearTimeout(petEnd); petEnd = setTimeout(() => { stroke = 0; stroking = false; purr(false); }, 900);
 }
 addEventListener('mousemove', e => {
-  if (!down) { const on = onCat(e); petting(e, on); return setHit(on); }
-  if (!down.moved && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 4) { down.moved = true; document.body.classList.add('drag'); purr(false); say('chirp'); }
+  if (!down) { const on = onCat(e); toy.move(e, on); petting(e, on); return setHit(on); }
+  if (!down.moved && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 4) { down.moved = true; document.body.classList.add('drag'); toy.hide(); purr(true, .6); } // being carried is nice
   if (down.moved) pet.send('drag-move');
 });
 addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && onCat(e)) { down = {x: e.screenX, y: e.screenY, moved: false}; pet.send('drag-start'); } }); // Control+click opens the menu
-function release() { if (!down) return false; const click = !down.moved; down = null; document.body.classList.remove('drag'); pet.send('drag-end'); return click; }
-addEventListener('mouseup', () => { if (release()) play(undefined, 'meow'); });
-addEventListener('mouseleave', () => { if (!down) setHit(false); });
+function release() { if (!down) return false; const click = !down.moved; if (down.moved) purr(false); down = null; document.body.classList.remove('drag'); pet.send('drag-end'); return click; }
+addEventListener('mouseup', () => { if (release()) play(toy.kind === 'wand' ? 'bat' : undefined, 'meow'); });
+addEventListener('mouseleave', () => { toy.hide(); if (!down) setHit(false); });
 addEventListener('contextmenu', e => { e.preventDefault(); if (onCat(e)) { release(); pet.send('menu'); } });
 rest.onload = () => setHit(false);
 setTimeout(() => play('wave'), 1500);

@@ -6,20 +6,20 @@
 
 [中文](README.zh-CN.md) · [Bring one home](#bring-one-home) · [MIT License](LICENSE)
 
-<img src="docs/hero.gif" width="860" alt="Qiaoqiao sits beside an open document, reminds you to drink water, then licks a paw">
+<img src="docs/hero.gif" width="860" alt="The pet sits beside an open document, reminds you to drink water, then licks a paw">
 
 </div>
 
 Some days are long. PurrPace puts a warm little companion in the corner of your screen, so you never have to get through them alone.
 
-Every pet is modelled in 3D and rendered strand by strand, so it looks like it could hop off the screen. **Qiaoqiao** (瞧瞧, "take a look"), with the big shiny eyes and the lavender bow, is the first to move in.
+Every pet is modelled in 3D and rendered strand by strand, so it looks like it could hop off the screen. Yours has big shiny eyes, a lavender bow, and no name yet. **That part is up to you.**
 
 ## Say hi, and get an answer
 
 <table>
 <tr>
-<td width="50%"><img src="docs/wave.gif" alt="Qiaoqiao tilts her head and waves"></td>
-<td width="50%"><img src="docs/lick.gif" alt="Qiaoqiao closes her eyes and licks her paw"></td>
+<td width="50%"><img src="docs/wave.gif" alt="The pet tilts its head and waves"></td>
+<td width="50%"><img src="docs/lick.gif" alt="The pet closes its eyes and licks a paw"></td>
 </tr>
 <tr>
 <td align="center"><b>One click</b><br>A soft hello, a tilted head, a little wave.</td>
@@ -27,8 +27,10 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 </tr>
 </table>
 
-🐾 **Stroke** with your pointer and hear a purr.<br>
-🎀 **Pick it up** and put it anywhere. It remembers its favourite spot.<br>
+🪶 **Your pointer becomes a toy.** Near the head it's a feather wand, just begging to be chased.<br>
+🪮 **Over the fur it's a comb.** Brush gently and you'll get purrs and little hearts.<br>
+🎀 **Carry it anywhere.** It purrs in your arms and remembers its favourite spot.<br>
+🏷️ **Give it a name.** It's yours, after all.<br>
 🔈 **Real, gentle voices**, as loud or as quiet as you like.
 
 ## Know how long you really focused
@@ -56,10 +58,10 @@ No account, no cloud, no tracking. Everything stays on your Mac.
 Open Terminal on your Mac and paste:
 
 ```bash
-git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/瞧瞧.app
+git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/PurrPace.app
 ```
 
-A few moments later, Qiaoqiao is sitting in the corner of your screen. Right-click, or click 🐱 in the menu bar, for everything else. The menus are in Chinese.
+A few moments later, your new companion is sitting in the corner of your screen, waiting for a name. Right-click, or click 🐱 in the menu bar, for everything else. The menus are in Chinese.
 
 If your day feels a little softer now, leave a ⭐ and share PurrPace with a friend who works too hard.
 
