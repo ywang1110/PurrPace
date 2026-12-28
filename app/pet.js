@@ -70,7 +70,7 @@ function source(name, gain, rate, loop) {
 function say(group) {
   if (!master.gain.value || voice) return;
   const n = pick(groups[group].filter(x => groups[group].length < 2 || x !== lastMeow)); if (!sounds[n]) return;
-  lastMeow = n; const v = voice = source(n, 1, 1.08 + Math.random() * .14); // a little higher: a small kitten
+  lastMeow = n; const v = voice = source(n, 1, .96 + Math.random() * .1);
   v.s.onended = () => { voice = null; rested(); };
 }
 function purr(on) {

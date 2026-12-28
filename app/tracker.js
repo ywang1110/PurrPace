@@ -1,6 +1,6 @@
 // Time tracking and reminder rules. No Electron here, so a whole day can be simulated in tests.
 const DEFAULTS = {
-  tags: ['LeetCode', 'AI Coding', 'System Design', 'Agentic System Design', 'Behavior Question', 'Case Study', 'English'],
+  tags: ['工作', '学习', '阅读', '写作'],
   stand: {on: true, min: 50}, water: {on: true, min: 60},
 };
 const IDLE = 180;   // no input for this long: no longer counted as using the computer

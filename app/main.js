@@ -57,7 +57,7 @@ function tick() {
 const SAY = {
   stand: () => ({text: `已经连续用电脑 ${Math.round(tracker.sat / 60)} 分钟啦，站起来陪我伸个懒腰吧`, yes: '站起来了', no: '10 分钟后'}),
   water: () => ({text: '该喝水啦，喝一口再继续', yes: '喝了', no: '10 分钟后'}),
-  hello: () => ({text: '今天想先练哪个？我帮你记时间', yes: '选标签', no: '先不用'}),
+  hello: () => ({text: '今天想先做什么？我帮你记时间', yes: '选标签', no: '先不用'}),
 };
 const BW = 250, BH = 128;
 let bubbleKind = null;

@@ -21,4 +21,4 @@ To render a clip again, install `render/requirements.txt` with Python 3.13 and r
 
 ## Sounds
 
-The mews are recordings by Joseph Sardin from [BigSoundBank](https://bigsoundbank.com/), released under CC0, taken from [spank-kitten-sounds](https://github.com/aurthur/spank-kitten-sounds). The purr is synthesised.
+All recordings are released under CC0 and were softened and pitched for the app. They come from freesound.org ([peridactyloptrix](https://freesound.org/people/peridactyloptrix/sounds/214759/) and [philsapphire](https://freesound.org/people/philsapphire/sounds/256452/), through the [ESC-50](https://github.com/karolpiczak/ESC-50) collection) and from Joseph Sardin's [BigSoundBank](https://bigsoundbank.com/), through [spank-kitten-sounds](https://github.com/aurthur/spank-kitten-sounds). The purr is synthesised.
