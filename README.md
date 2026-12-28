@@ -26,6 +26,14 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 <td align="center"><b>Left alone</b><br>Eyes closed, washing a paw, perfectly happy.</td>
 </tr>
 <tr>
+<td width="50%"><img src="docs/wand.gif" alt="The pet swats at a feather wand"></td>
+<td width="50%"><img src="docs/comb.gif" alt="The pet closes its eyes while it is combed"></td>
+</tr>
+<tr>
+<td align="center"><b>Your pointer is a feather wand</b><br>Wiggle it near the head, and up comes a paw.</td>
+<td align="center"><b>And a comb</b><br>Brush gently for purrs and little hearts.</td>
+</tr>
+<tr>
 <td width="50%"><img src="docs/drink.gif" alt="The pet laps water from a tall glass"></td>
 <td width="50%"><img src="docs/sleep.gif" alt="The pet nods off, sleeps and wakes up"></td>
 </tr>
@@ -35,8 +43,7 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 </tr>
 </table>
 
-🪶 **Your pointer becomes a toy.** Near the head it's a feather wand, just begging to be chased.<br>
-🪮 **Over the fur it's a comb.** Brush gently and you'll get purrs and little hearts.<br>
+🐾 **Always a little alive.** A flick of the tail, a slow blink, a tilt of the head.<br>
 🎀 **Carry it anywhere.** It purrs in your arms and remembers its favourite spot.<br>
 🏷️ **Give it a name.** It's yours, after all.<br>
 🔈 **Real, gentle voices**, as loud or as quiet as you like.
