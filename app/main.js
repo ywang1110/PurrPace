@@ -31,10 +31,13 @@ function loadLog() {
   tracker = new Tracker(data);
 }
 function saveLog() { const f = logFile(); fs.writeFileSync(f + '.tmp', JSON.stringify(tracker)); fs.renameSync(f + '.tmp', f); }
-const clock = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}`;
+const clock = s => { // 5:09, then 1:05:09 from one hour on
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0');
+  return (h ? `${h}:${p(m)}` : m) + ':' + p(Math.floor(s) % 60);
+};
 function refresh() {
   const s = tracker.summary(Date.now());
-  if (tray) { tray.setTitle(s.tag ? `🐱 ${clock(s.today.tags[s.tag] || 0)}` : '🐱'); tray.setToolTip(s.tag ? `瞧瞧：正在记录 ${s.tag}` : '瞧瞧：没有在记录标签'); }
+  if (tray) { tray.setTitle(s.tag ? `${s.running ? '🐱' : '💤'} ${clock(s.today.tags[s.tag] || 0)}` : '🐱', {fontType: 'monospacedDigit'}); tray.setToolTip(s.tag ? `瞧瞧：正在记录 ${s.tag}` : '瞧瞧：没有在记录标签'); }
   if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, login: app.getLoginItemSettings().openAtLogin});
 }
 function setTag(name) { tracker.setTag(name); hideBubble('hello'); refresh(); }
@@ -43,6 +46,9 @@ function tick() {
   if (e === 'dismiss') hideBubble();
   else if (e) remind(e);
   refresh();
+  const {tag, running, today} = tracker.summary(Date.now());
+  const shown = tag && running ? today.tags[tag] || 0 : 0;
+  setTimeout(tick, Math.max(200, 1010 - shown % 1 * 1000)); // wake just after the shown second changes, so none is skipped
 }
 
 // ---- speech bubble ----
@@ -137,7 +143,7 @@ else app.whenReady().then(() => {
   create();
   if (mac) { tray = new Tray(nativeImage.createEmpty()); tray.setTitle('🐱'); tray.setToolTip('瞧瞧'); tray.on('click', () => tray.popUpContextMenu(menu())); }
   const rest = on => () => { locked = on; win.webContents.send('sleep', on); };
-  setInterval(tick, 5000); setInterval(saveLog, 60000); refresh();
+  tick(); setInterval(saveLog, 60000); refresh();
   powerMonitor.on('lock-screen', rest(true)); powerMonitor.on('suspend', rest(true));
   powerMonitor.on('unlock-screen', rest(false)); powerMonitor.on('resume', rest(false));
   screen.on('display-removed', () => win.setBounds(clamp(win.getBounds())));

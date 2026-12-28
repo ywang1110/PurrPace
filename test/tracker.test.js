@@ -15,4 +15,8 @@ t=new Tracker();t.setReminder('water',false,60);t.tick(T0,0);ev=run(t,T0,3000,()
 // midnight, tags, save/load
 t=new Tracker();const M=+new Date(2026,11,28,23,59);t.tick(M,0);run(t,M,120,()=>0);A.equal(Object.keys(t.days).length,2);
 A(t.addTag(' SQL '));A(!t.addTag('SQL'));t.setTag('SQL');t.removeTag('SQL');A.equal(t.tag,null);
-const u=new Tracker(JSON.parse(JSON.stringify(t)));A.equal(u.summary(M+120e3).week.length,7);A.deepEqual(u.days,t.days);console.log('all ok');
+const u=new Tracker(JSON.parse(JSON.stringify(t)));A.equal(u.summary(M+120e3).week.length,7);A.deepEqual(u.days,t.days);
+// ticking every second: the shown time moves each second, also while nobody touches the keyboard, and is taken back after 3 minutes away
+t=new Tracker();t.setTag('LeetCode');t.tick(T0,0);const seen=[];for(let s=1;s<=170;s++){t.tick(T0+s*1000,s<5?0:s-5);seen.push(t.summary(T0+s*1000).today.tags.LeetCode)}
+A.deepEqual(seen,seen.map((_,i)=>i+1));A(t.summary(T0+170e3).running);for(let s=171;s<=200;s++)t.tick(T0+s*1000,s-5);
+let v=t.summary(T0+200e3);A(!v.running);near(v.today.tags.LeetCode,6,2,'taken back');A.equal(v.today.tags.LeetCode,t.day(T0).tags.LeetCode);console.log('all ok');

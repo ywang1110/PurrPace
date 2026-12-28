@@ -23,13 +23,13 @@ class Tracker {
   add(ms, s) { const d = this.day(ms); d.total += s; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + s; }
   setTag(name) { this.pending = 0; this.tag = this.settings.tags.includes(name) ? name : null; }
 
-  // Call every few seconds. Returns 'stand', 'water', 'dismiss' or null.
+  // Call every second or so. Returns 'stand', 'water', 'dismiss' or null.
   tick(ms, idle, locked = false) {
     const dt = this.last === null ? 0 : (ms - this.last) / 1000; this.last = ms;
     if (dt <= 0) return null;
     if (dt > GAP) idle = Math.max(idle, dt); // the Mac slept, or the app was not running
     if (locked || idle >= IDLE || dt > GAP) {
-      this.pending = 0;
+      this.pending = 0; this.paused = true;
       if (locked) this.away = (this.away || 0) + dt; else this.away = 0;
       if (idle >= BREAK || this.away >= BREAK) {
         this.sat = 0; this.due.stand = 0;
@@ -37,7 +37,7 @@ class Tracker {
       }
       return null;
     }
-    this.away = 0;
+    this.away = 0; this.paused = false;
     // A pause is only added once input resumes, so walking away does not count as work.
     this.pending += dt;
     if (idle >= dt + 1) return null;
@@ -60,9 +60,12 @@ class Tracker {
   removeTag(name) { this.settings.tags = this.settings.tags.filter(t => t !== name); if (this.tag === name) this.tag = null; } // history is kept
   setReminder(kind, on, min) { const c = this.settings[kind]; if (!c) return; c.on = !!on; min = Math.round(+min); if (min >= 5 && min <= 240) c.min = min; this.due[kind] = 0; }
   summary(ms) {
-    const d = this.day(ms), sum = x => Object.values(x.tags).reduce((a, b) => a + b, 0), week = [];
+    const d = structuredClone(this.day(ms)), sum = x => Object.values(x.tags).reduce((a, b) => a + b, 0), week = [];
     for (let i = 6; i >= 0; i--) { const t = new Date(ms); t.setHours(12, 0, 0, 0); t.setDate(t.getDate() - i); const k = dayKey(+t), x = this.days[k]; week.push({day: k, tagged: x ? sum(x) : 0, total: x ? x.total : 0}); }
-    return {tag: this.tag, settings: this.settings, today: {...d, tagged: sum(d)}, week};
+    // Seconds not yet confirmed by new input are shown, and taken back if the user turns out to be away.
+    d.total += this.pending; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + this.pending;
+    week[6].total = d.total; week[6].tagged = sum(d);
+    return {tag: this.tag, running: !this.paused, settings: this.settings, today: {...d, tagged: sum(d)}, week};
   }
 }
 module.exports = {Tracker, dayKey};
