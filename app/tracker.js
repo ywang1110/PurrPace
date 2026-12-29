@@ -16,12 +16,22 @@ class Tracker {
     this.sat = 0; this.dry = 0;            // active seconds since the last break / drink
     this.due = {stand: 0, water: 0};       // extra seconds added by a snooze
     this.asking = null;
+    this.seg = data.seg || null;           // the running stretch: {tag, start, end, sec}. Each start opens a new one
   }
-  toJSON() { return {settings: this.settings, days: this.days}; }
+  toJSON() { return {settings: this.settings, days: this.days, seg: this.seg}; }
   day(ms) { return this.days[dayKey(ms)] ||= {total: 0, tags: {}, stand: 0, water: 0}; }
-  add(ms, s) { const d = this.day(ms); d.total += s; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + s; }
+  add(ms, s) { const d = this.day(ms); d.total += s; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + s; if (this.seg) { this.seg.sec += s; this.seg.end = ms; } }
   // Starting, switching and ending are up to the user. Quiet seconds so far (reading, say) still belong to the old tag.
-  setTag(name) { this.commit(); this.tag = this.settings.tags.includes(name) ? name : null; }
+  setTag(name, ms = this.last) {
+    if (this.last !== null && !this.paused && ms > this.last && ms - this.last < GAP * 1000) { this.pending += (ms - this.last) / 1000; this.last = ms; }
+    this.commit(); this.close();
+    this.tag = this.settings.tags.includes(name) ? name : null;
+    if (this.tag) { this.seg = {tag: this.tag, start: ms, end: ms, sec: 0}; this.sat = 0; this.due.stand = 0; } // the stand reminder follows this stretch
+  }
+  // Puts a finished stretch in the list of the day it ended.
+  close() { const s = this.seg; this.seg = null; if (s && s.sec >= 1) (this.day(s.end).log ||= []).push(s); }
+  // After a quick restart the stretch goes on; otherwise it is finished.
+  resume(quick) { if (quick && this.seg && this.settings.tags.includes(this.seg.tag)) { this.tag = this.seg.tag; this.sat = this.seg.sec; } else this.close(); }
 
   commit() { const s = this.pending; this.pending = 0; if (s) { this.add(this.last, s); this.sat += s; this.dry += s; } }
 
@@ -34,7 +44,7 @@ class Tracker {
       this.pending = 0; this.paused = true;
       if (locked) this.away = (this.away || 0) + dt; else this.away = 0;
       if (idle >= AWAY || this.away >= AWAY) {
-        this.tag = null;
+        this.close(); this.tag = null;
         this.sat = 0; this.due.stand = 0;
         if (this.asking === 'stand') { this.asking = null; this.day(ms).stand++; return 'dismiss'; }
       }
@@ -47,14 +57,16 @@ class Tracker {
     this.commit();
     if (this.asking) return null;
     for (const [k, v] of [['stand', this.sat], ['water', this.dry]]) {
-      const c = this.settings[k];
-      if (c.on && v >= c.min * 60 + this.due[k]) { this.asking = k; return k; }
+      const c = this.settings[k], left = this.settings.stand.min * 60 + this.due.stand - this.sat;
+      if (k === 'water' && this.seg && this.settings.stand.on && left > 0 && left <= 900) continue; // soon asked together with standing
+      if (c.on && v >= c.min * 60 + this.due[k]) { this.asking = k; this.both = k === 'stand' && this.settings.water.on && this.dry >= this.settings.water.min * 30; return k; } // one reminder for both, unless you drank recently
     }
     return null;
   }
   answer(ms, kind, done) {
     if (this.asking === kind) this.asking = null;
     const v = kind === 'stand' ? 'sat' : 'dry';
+    if (done && kind === 'stand' && this.both) { this.both = false; this.answer(ms, 'water', true); }
     if (done) { this[v] = 0; this.due[kind] = 0; this.day(ms)[kind]++; }
     else this.due[kind] = Math.max(0, this[v] - this.settings[kind].min * 60) + SNOOZE;
   }
@@ -67,7 +79,8 @@ class Tracker {
     // Seconds not yet confirmed by new input are shown, and taken back if the user turns out to be away.
     d.total += this.pending; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + this.pending;
     week[6].total = d.total; week[6].tagged = sum(d);
-    return {tag: this.tag, running: !this.paused, settings: this.settings, today: {...d, tagged: sum(d)}, week};
+    const seg = this.seg && this.tag ? {...this.seg, sec: this.seg.sec + this.pending} : null;
+    return {tag: this.tag, seg, log: d.log || [], running: !this.paused, settings: this.settings, today: {...d, tagged: sum(d)}, week};
   }
 }
 module.exports = {Tracker, dayKey};

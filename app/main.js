@@ -50,15 +50,16 @@ const clock = s => { // 05:09, then 1:05:09 from one hour on
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, p = n => String(n).padStart(2, '0');
   return (h ? `${h}:${p(m)}` : p(m)) + ':' + p(Math.floor(s) % 60);
 };
+const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function refresh() {
-  const s = tracker.summary(Date.now());
-  if (tray) { tray.setTitle(s.tag ? `${s.running ? '🐱' : '💤'} ${clock(s.today.tags[s.tag] || 0)}` : '🐱', {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}：${s.tag ? '正在记录 ' + s.tag : '没有在计时'}`); }
-  if (win && !win.isDestroyed()) win.webContents.send('timer', {on: !!s.tag, text: s.tag ? `结束 ${clock(s.today.tags[s.tag] || 0)}` : nextTag() ? `开始 ${nextTag()}` : '开始'});
+  const s = tracker.summary(Date.now()), old = s.log.at(-1), stopped = old ? `■ ${clock(old.sec)}` : ''; // the last stopped stretch stays next to the running one
+  if (tray) { tray.setTitle(s.seg ? `${stopped && stopped + '  '}${s.running ? '🐱' : '💤'} ${clock(s.seg.sec)}` : `🐱 ${stopped}`.trim(), {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}：${s.tag ? '正在记录 ' + s.tag : '没有在计时'}`); }
+  if (win && !win.isDestroyed()) win.webContents.send('timer', {on: !!s.tag, text: s.seg ? `结束 ${clock(s.seg.sec)}` : nextTag() ? `开始 ${nextTag()}` : '开始'});
   if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, next: nextTag(), name: state.name, login: app.getLoginItemSettings().openAtLogin});
 }
 // Time is recorded only between start and end. start() also switches from one tag to another.
-function start(name) { if (!name) return openPanel(); tracker.setTag(name); state.tag = tracker.tag; if (state.tag) state.lastTag = state.tag; ended = null; save(); saveLog(); hideBubble('hello'); hideBubble('ended'); refresh(); }
-function end() { tracker.setTag(null); state.tag = null; save(); saveLog(); refresh(); }
+function start(name) { if (!name) return openPanel(); tracker.setTag(name, Date.now()); state.tag = tracker.tag; if (state.tag) state.lastTag = state.tag; ended = null; save(); saveLog(); hideBubble('hello'); hideBubble('ended'); refresh(); }
+function end() { tracker.setTag(null, Date.now()); state.tag = null; save(); saveLog(); refresh(); }
 function tick() {
   const before = tracker.tag, e = tracker.tick(Date.now(), powerMonitor.getSystemIdleTime(), locked);
   if (e === 'dismiss') hideBubble();
@@ -66,18 +67,18 @@ function tick() {
   if (before && !tracker.tag) { ended = before; state.tag = null; save(); saveLog(); } // away for 5 minutes
   if (ended && !bubbleKind && !locked) showBubble('ended');
   refresh();
-  const {tag, running, today} = tracker.summary(Date.now());
+  const {seg, running} = tracker.summary(Date.now());
   if (running === away && !locked) { away = !running; nap(away); } // dozes off when you leave and wakes when you are back
-  const shown = tag && running ? today.tags[tag] || 0 : 0;
+  const shown = seg && running ? seg.sec : 0;
   setTimeout(tick, Math.max(200, 1010 - shown % 1 * 1000)); // wake just after the shown second changes, so none is skipped
 }
 
 // ---- speech bubble ----
 const SAY = {
   name: () => ({text: '你好呀！给我起个名字吧', yes: '起名字', no: '以后再说'}),
-  stand: () => ({text: `已经连续用电脑 ${Math.round(tracker.sat / 60)} 分钟啦，站起来陪我伸个懒腰吧`, yes: '站起来了', no: '10 分钟后'}),
+  stand: () => ({text: `${tracker.seg ? '这一段已经' : '已经连续用电脑'} ${Math.round((tracker.seg ? tracker.seg.sec : tracker.sat) / 60)} 分钟啦，站起来伸个懒腰${tracker.both ? '，再喝口水' : ''}吧`, yes: '站起来了', no: '10 分钟后'}),
   water: () => ({text: '该喝水啦，喝一口再继续', yes: '喝了', no: '10 分钟后'}),
-  ended: () => ({text: `5 分钟没有动静，我先帮你结束了“${ended.length > 12 ? ended.slice(0, 12) + '…' : ended}”。要继续吗？`, yes: '继续', no: '先不用'}),
+  ended: () => ({text: `5 分钟没有动静，我先帮你结束了“${ended.length > 12 ? ended.slice(0, 12) + '…' : ended}”。要再开一段吗？`, yes: '再开一段', no: '先不用'}),
   hello: () => ({text: '今天想先做什么？我帮你记时间', yes: '选一个', no: '先不用'}),
 };
 const BW = 250, BH = 128;
@@ -108,9 +109,14 @@ function openPanel(focus) {
 const play = (name, sound) => win.webContents.send('play', {name, sound});
 const nap = on => { napping = on; win.webContents.send('nap', on); };
 function setSound(name) { state.sound = name; win.webContents.send('volume', VOLUME[name]); save(); }
+function past() { // today's finished stretches, newest first
+  const log = tracker.summary(Date.now()).log.slice(-8).reverse(); if (!log.length) return [];
+  return [{type: 'separator'}, {label: '今天停掉的', enabled: false}, ...log.map(s => ({label: `■ ${clock(s.sec)}  ${s.tag}  ${hm(s.start)}–${hm(s.end)}`, click: () => openPanel()})), {type: 'separator'}];
+}
 const menu = () => Menu.buildFromTemplate([
   tracker.tag ? {label: `■ 结束 ${tracker.tag}`, click: end} : {label: `▶ 开始 ${nextTag() || ''}`, click: () => start(nextTag())},
   {label: tracker.tag ? '换成' : '开始别的', submenu: tracker.settings.tags.filter(n => n !== (tracker.tag || nextTag())).map(n => ({label: n, click: () => start(n)}))},
+  ...past(),
   {label: '今天的时间和设置…', click: () => openPanel()},
   {label: state.name ? '改名字…' : '起名字…', click: () => openPanel('name')},
   {type: 'separator'},
@@ -155,7 +161,7 @@ ipcMain.on('answer', (e, yes) => {
   const k = bubbleKind; hideBubble();
   if (k === 'hello' || k === 'name') { if (yes) openPanel(k); }
   else if (k === 'ended') { const t = ended; ended = null; if (yes) start(t); }
-  else if (k) { tracker.answer(Date.now(), k, yes); if (yes) play(k === 'water' ? 'drink' : 'lick', 'meow'); saveLog(); refresh(); }
+  else if (k) { const both = tracker.both; tracker.answer(Date.now(), k, yes); if (yes) play(k === 'water' || both ? 'drink' : 'lick', 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
   start: v => start(v), end,
@@ -176,7 +182,8 @@ else app.whenReady().then(() => {
   session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
   migrate(); loadLog();
   create();
-  if (state.tag && Date.now() - (state.quitAt || 0) < 300000) { tracker.setTag(state.tag); state.lastTag = tracker.tag || state.lastTag; } // a quick restart carries on
+  tracker.resume(state.tag && Date.now() - (state.quitAt || 0) < 300000); // a quick restart carries on
+  state.lastTag = tracker.tag || state.lastTag;
   if (mac) { tray = new Tray(nativeImage.createEmpty()); tray.setTitle('🐱'); tray.setToolTip('PurrPace'); tray.on('click', () => tray.popUpContextMenu(menu())); }
   const rest = on => () => { locked = on; win.webContents.send('sleep', on); };
   tick(); setInterval(saveLog, 60000); refresh();

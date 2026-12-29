@@ -52,7 +52,7 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 
 <img src="docs/panel.png" width="720" alt="The Today panel with time per tag and the last seven days">
 
-Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **End**, and nothing you do on your computer counts until you start again. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. No rigid 25-minute rounds.
+Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **End**, and nothing you do on your computer counts until you start again. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. Every start counts from zero, so you see how long this stretch has been. The ones before it stay in the menu bar, and the totals wait in your day's overview. No rigid 25-minute rounds.
 
 And while you focus, your pet sits quietly beside you.
 
@@ -60,7 +60,7 @@ Make your own tags, see where today went, and look back over your week.
 
 ## Someone looks after you, too
 
-- 🧍 **Been sitting too long?** You'll get a wave and an invitation to stretch.
+- 🧍 **50 minutes into a stretch?** You'll get a wave and an invitation to stand up and have a sip.
 - 💧 **Forgot to drink?** Time for a sip, together.
 - 🌙 **Busy right now?** Say "in 10 minutes". It will wait.
 

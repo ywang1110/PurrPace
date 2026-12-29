@@ -2,7 +2,7 @@ const {Tracker,dayKey}=require('../app/tracker.js'),A=require('assert'),T0=+new 
 const run=(t,from,sec,idleFn,o={})=>{const ev=[];for(let s=5;s<=sec;s+=5){const r=t.tick(from+s*1000,idleFn(s),o.locked);if(r){ev.push([s,r]);if(o.ans!==undefined&&r!='dismiss')t.answer(from+s*1000,r,o.ans)}}return ev};
 const near=(a,b,e,m)=>A(Math.abs(a-b)<=e,`${m}: ${a} vs ${b}`);
 let t=new Tracker();t.setTag('工作');t.tick(T0,0);
-let ev=run(t,T0,3600,()=>1,{ans:true});console.log(ev);near(t.day(T0).tags.工作,3600,5,'busy hour');A.deepEqual(ev.map(e=>e[1]),['stand','water']);
+let ev=run(t,T0,3600,()=>1,{ans:true});console.log(ev);near(t.day(T0).tags.工作,3600,5,'busy hour');A.deepEqual(ev.map(e=>e[1]),['stand']);A.equal(t.day(T0).water,1);
 // 2 min thinking counts, 20 min away does not
 t=new Tracker();t.setTag('学习');t.tick(T0,0);run(t,T0,600,()=>1);run(t,T0+600e3,120,s=>s);run(t,T0+720e3,60,()=>1);near(t.day(T0).total,780,5,'thinking');
 run(t,T0+780e3,295,s=>s);A.equal(t.tag,'学习');run(t,T0+1075e3,905,s=>s+295);A.equal(t.tag,null,'ended by itself');near(t.day(T0).total,780,5,'away');A.equal(t.sat,0);A(t.dry>700);
@@ -26,4 +26,17 @@ run(t,T0+320e3,600,()=>0);near(t.day(T0).tags.工作,6,2,'not restarted');near(t
 t=new Tracker();t.setTag('学习');t.tick(T0,0);run(t,T0,100,()=>0);run(t,T0+100e3,120,s=>s);t.setTag(null);near(t.day(T0).tags.学习,220,5,'by hand');run(t,T0+220e3,300,()=>0);near(t.day(T0).tags.学习,220,5,'call not counted');
 // a short lock pauses, a long one or sleep ends
 t.setTag('学习');run(t,T0+520e3,200,()=>0,{locked:true});A.equal(t.tag,'学习');run(t,T0+720e3,105,()=>0,{locked:true});A.equal(t.tag,null);t.setTag('学习');t.tick(T0+9000e3,0);A.equal(t.tag,null);
+
+// every start opens a new stretch from zero; the total keeps adding up; stopped stretches stay in the list
+t=new Tracker();t.tick(T0,0);t.setTag('学习',T0);run(t,T0,600,()=>0);near(t.summary(T0+600e3).seg.sec,600,1,'first');t.setTag(null,T0+600e3);A.equal(t.summary(T0+600e3).seg,null);
+run(t,T0+600e3,300,()=>0);t.setTag('学习',T0+900e3);A.equal(t.summary(T0+900e3).seg.sec,0);run(t,T0+900e3,60,()=>0);v=t.summary(T0+960e3);near(v.seg.sec,60,1,'second');near(v.today.tags.学习,660,1,'total');A.equal(v.log.length,1);near(v.log[0].sec,600,1,'kept');
+// starting between two ticks: the part of the second before the click is not counted
+t.setTag(null,T0+960e3);t.setTag('学习',T0+960700);t.tick(T0+961e3,0);near(t.summary(T0+961e3).seg.sec,.3,.01,'from the click');t.setTag(null,T0+961e3);A.equal(t.day(T0).log.length,2,'a stretch under a second is dropped');t.setTag('学习',T0+961e3);run(t,T0+961e3,60,()=>0);
+// a restart carries the stretch on when quick, and files it otherwise
+let r=new Tracker(JSON.parse(JSON.stringify(t)));r.resume(true);near(r.summary(T0+1021e3).seg.sec,60,1,'resumed');r=new Tracker(JSON.parse(JSON.stringify(t)));r.resume(false);A.equal(r.tag,null);A.equal(r.summary(T0+1021e3).log.length,3);
+// 50 minutes into the stretch, whatever came before, there is one reminder for standing and water
+t=new Tracker();t.tick(T0,0);run(t,T0,1200,()=>0);t.setTag('学习',T0+1200e3);ev=run(t,T0+1200e3,3600,()=>0,{ans:true});console.log(ev);A.deepEqual(ev,[[3000,'stand']]);
+t=new Tracker();t.tick(T0,0);t.setTag('学习',T0);ev=run(t,T0,3000,()=>0);A.deepEqual(ev,[[3000,'stand']]);A(t.both);t.answer(T0+3000e3,'stand',true);v=t.day(T0);A.equal(v.stand,1);A.equal(v.water,1);A.equal(t.dry,0);
+// away for 5 minutes: the stretch ends where the input ended
+t=new Tracker();t.tick(T0,0);t.setTag('学习',T0);run(t,T0,100,()=>0);run(t,T0+100e3,400,s=>s);v=t.summary(T0+500e3);A.equal(v.seg,null);near(v.log[0].sec,100,6,'auto end');near((v.log[0].end-T0)/1000,100,6,'end time');
 console.log('all ok');

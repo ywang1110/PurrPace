@@ -2,11 +2,12 @@ const $ = i => document.getElementById(i), edit = (what, value) => pet.send('edi
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const dur = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? `${h} 小时 ${m % 60} 分` : `${m} 分钟`; };
 const clock = s => { const h = Math.floor(s / 3600), p = n => String(n).padStart(2, '0'), m = Math.floor(s / 60) % 60; return (h ? `${h}:${p(m)}` : p(m)) + ':' + p(Math.floor(s) % 60); };
-let data, editing = false, sig = '';
+let data, editing = false, sig = '', logged = '';
+const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function draw() {
-  const {today, tag, next, settings, week} = data;
-  $('sum').textContent = clock(today.tagged);
-  $('sub').textContent = `${tag ? '正在记录 ' + tag : '没有在计时'}，今天一共用电脑 ${dur(today.total)}`;
+  const {today, tag, next, settings, week, seg, log} = data;
+  $('sum').textContent = clock(seg ? seg.sec : today.tagged);
+  $('sub').textContent = seg ? `这一段：${tag}。今天累计 ${clock(today.tagged)}` : `今天累计，没有在计时。一共用电脑 ${dur(today.total)}`;
   const s = JSON.stringify([tag, next, settings.tags, editing]); // leave the buttons alone while only numbers change
   if (s !== sig) {
     sig = s; $('tags').classList.toggle('edit', editing); $('ed').textContent = editing ? '完成' : '删除标签';
@@ -14,6 +15,8 @@ function draw() {
     $('go').className = tag ? 'stop' : 'on'; $('go').textContent = tag ? `■ 结束 ${tag}` : `▶ 开始 ${next || ''}`; $('go').disabled = !tag && !next;
   }
   if (document.activeElement !== $('pet')) $('pet').value = data.name;
+  const l = JSON.stringify(log);
+  if (l !== logged) { logged = l; $('past').hidden = !log.length; $('log').replaceChildren(...[...log].reverse().map(s => { const d = el('div', 'num'); d.append(el('span', 'soft', `${hm(s.start)}–${hm(s.end)}`), el('span', '', s.tag), el('b', '', clock(s.sec))); return d; })); }
   const rows = Object.entries(today.tags).filter(r => r[1] >= 60).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
   $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', `选一个标签，点开始，${data.name || '它'}会帮你记。`)]));
   const wm = Math.max(1, ...week.map(d => d.tagged));
