@@ -521,7 +521,7 @@ if ACT in('read','take'): # round glasses and an open picture book
         a_=np.cross(tn,np.broadcast_to(A(.13,.97,.2),p.shape));a_=nz(a_);b_=np.cross(tn,a_);th=np.linspace(0,2*np.pi,K,endpoint=False)
         v=(p[:,None]+r*(np.cos(th)[None,:,None]*a_[:,None]+np.sin(th)[None,:,None]*b_[:,None])).reshape(-1,3)
         i,j=np.meshgrid(np.arange(n if closed else n-1),np.arange(K),indexing='ij');i2=(i+1)%n;q=np.stack([i*K+j,i2*K+j,i2*K+(j+1)%K,i*K+(j+1)%K],-1).reshape(-1,4);return mk(name,v,q,m)
-    STY=os.environ.get('STY','rose');GRY=float(os.environ.get('GRY','.150'));FW=float(os.environ.get('FW',{'gold':'.0048','rose':'.0068'}.get(STY,'.0135')))
+    STY=os.environ.get('STY','gold');GRY=float(os.environ.get('GRY','.150'));FW=float(os.environ.get('FW',{'gold':'.0068','rose':'.0068'}.get(STY,'.0135')))
     metal=lambda n,c:mat(n,Base_Color=hexc(c),Roughness=.2,Metallic=1.)[0]
     def acetate(c,c2=None): # translucent plastic, plain or mottled like tortoiseshell
         m,nt,b=mat('frame',Base_Color=hexc(c),Roughness=.12,Coat_Weight=.8,Coat_Roughness=.05,Subsurface_Weight=.35,Subsurface_Radius=(.05,.04,.05),Subsurface_Scale=.4)
@@ -529,7 +529,7 @@ if ACT in('read','take'): # round glasses and an open picture book
             n=nt.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=3;r=nt.nodes.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.42;r.color_ramp.elements[1].position=.58
             r.color_ramp.elements[0].color=(*hexc(c2),1);r.color_ramp.elements[1].color=(*hexc(c),1);nt.links.new(n.outputs[0],r.inputs[0]);nt.links.new(r.outputs[0],b.inputs['Base Color'])
         return m
-    gf={'gold':lambda:metal('frame','#d9982f'),'rose':lambda:metal('frame','#d98f7e'),'lilac':lambda:acetate('#b9a2d6'),'shell':lambda:acetate('#b57a45','#5b3320'),'brow':lambda:metal('frame','#d9982f'),'lens':lambda:metal('frame','#d9982f')}[STY]()
+    gf={'gold':lambda:metal('frame','#e4b050'),'rose':lambda:metal('frame','#d98f7e'),'lilac':lambda:acetate('#b9a2d6'),'shell':lambda:acetate('#b57a45','#5b3320'),'brow':lambda:metal('frame','#d9982f'),'lens':lambda:metal('frame','#d9982f')}[STY]()
     if STY=='brow': FW=.0055;brow=acetate('#22365a')
     GR,GC=float(os.environ.get('GR','.185')),A(float(os.environ.get('GCX','.232')),float(os.environ.get('GGY','-.250')),float(os.environ.get('GCZ','.345')))
     th=np.linspace(0,2*np.pi,72,endpoint=False)
@@ -542,6 +542,30 @@ if ACT in('read','take'): # round glasses and an open picture book
             for sg in(-1,1):
                 c=GC*A(sg,1,1);h=np.linspace(-.06*np.pi,1.06*np.pi,44);tube('hat',posed(c+GR*(np.cos(h)[:,None]*nz(A(1,0,-.30*sg))+GRY/GR*np.sin(h)[:,None]*nz(A(0,1,.10)))+A(0,.004,.002)),.0145*HS,brow,False)
         t=np.linspace(-1,1,16)[:,None];x0=GC[0]-GR*.94;tube('hat',posed(np.concatenate([x0*t,GC[1]+.045+.022*(1-t*t),GC[2]+.034+.012*(1-t*t)],1)),FW*HS,gf,False)
+    CH=os.environ.get('CHAIN','strand' if STY=='gold' else '')
+    def chain(): # an eyeglass chain: hangs from the temples in a loop beside each cheek and goes behind the neck
+        perl=mat('pearl',Base_Color=hexc('#f4e6da'),Roughness=.22,Metallic=.35,Coat_Weight=1.,Coat_Roughness=.03,Sheen_Weight=.3)[0];S_=float(os.environ.get('CS','1'));CP=[tuple(map(float,p.split(','))) for p in os.environ.get('CP','.490,-.140,.205 .530,-.42,.21 .525,-.74,.20 .44,-.97,.13 .30,-1.0,-.08 .12,-.80,-.36').split()]
+        def ball(c,r,m=None):
+            u,w=np.meshgrid(np.linspace(0,np.pi,13),np.linspace(0,2*np.pi,20,endpoint=False),indexing='ij');v=posed((A(*c)+r*np.stack([np.sin(u)*np.cos(w),np.cos(u),np.sin(u)*np.sin(w)],-1)).reshape(-1,3));i,j=np.meshgrid(np.arange(12),np.arange(20),indexing='ij')
+            mk('hat',v,np.stack([i*20+j,i*20+(j+1)%20,(i+1)*20+(j+1)%20,(i+1)*20+j],-1).reshape(-1,4),m or perl)
+        for sg in(-1,1):
+            cp=[tuple(map(float,p.split(','))) for p in os.environ.get('CPR','.490,-.140,.205 .550,-.40,.20 .605,-.68,.10 .625,-.90,-.08 .55,-.98,-.34 .36,-.80,-.65').split()] if sg>0 else CP;P=np.array([[sg*x,y,z] for x,y,z in cp]);P=np.concatenate([[2*P[0]-P[1]],P,[2*P[-1]-P[-2]]]);u=np.linspace(0,1,40)[:,None]
+            C=np.concatenate([.5*(2*P[k+1]+(P[k+2]-P[k])*u+(2*P[k]-5*P[k+1]+4*P[k+2]-P[k+3])*u**2+(3*P[k+1]-P[k]-3*P[k+2]+P[k+3])*u**3) for k in range(len(P)-3)]) # Catmull-Rom
+            L=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))]);pt=lambda d:np.array([np.interp(d,L,C[:,q]) for q in range(3)]);d,n=0.,0;ln=.040*S_
+            if CH in('strand','grad'): # pearls all the way, a tiny gold bead between them, a gold cap where it joins the temple
+                PR=float(os.environ.get('PR','.020'));ball(pt(0),.014,gf);d=.011
+                while d<L[-1]:
+                    r=PR if CH=='strand' else PR*(.8+.6*np.sin(np.pi*min(d/(.62*L[-1])*.5,1))**2)
+                    ball(pt(d+r),r);d+=2*r+.004;ball(pt(d),.0085,gf);d+=.004
+                pv=B2(posed(pt(0)[None])[0])
+                for o in sc.objects:
+                    if o.name.startswith('hat') and 'hang' not in o and o.name not in FRAME_: o['hang']=[float(q) for q in pv]
+                continue
+            while d<L[-1]:
+                if CH=='pearl' and n%5==3: ball(pt(d+.021*S_),.027*S_);d+=.043*S_;n+=1;continue
+                c=pt(d+ln/2);t_=nz(pt(d+ln)-pt(d));sd=nz(np.cross(t_,A(0,.1,1)));sd=nz(sd+(np.cross(t_,sd)*(.9 if n%2 else -.9)));h=np.linspace(0,2*np.pi,20,endpoint=False)[:,None]
+                tube('hat',posed(c+t_*np.cos(h)*ln*.62+sd*np.sin(h)*ln*.38),.0052*S_,gf,True);d+=ln*.86;n+=1
+    FRAME_={o.name for o in sc.objects};CH and chain()
     def slab(name,xs,zo,zi,y0,y1,m): # a curved sheet or block, standing up
         n=len(xs);v=np.array([[x,y,z] for y in(y0,y1) for f_ in(zo,zi) for x,z in zip(xs,f_)]);q=[]
         for i in range(n-1): q+=[[i,i+1,2*n+i+1,2*n+i],[n+i+1,n+i,3*n+i,3*n+i+1],[2*n+i,2*n+i+1,3*n+i+1,3*n+i],[i+1,i,n+i,n+i+1]]
@@ -593,7 +617,9 @@ def props(i): # scale the book and the glasses in
     TITLE.hide_render=kb<.02;TITLE.matrix_world=B_@TITLE0
     c=Vector(B2(posed(A(0,GC[1],GC[2])[None])[0]));G_=HEAD[0].matrix_world@HEAD0@Matrix.Translation(c)@Matrix.Scale(max(kg,.01),4)@Matrix.Translation(-c) # the glasses were fitted to the reading pose
     for o in sc.objects:
-        if o.name.split('.')[0]=='hat': o.hide_render=kg<.02;o.matrix_world=G_
+        if o.name.split('.')[0]=='hat':
+            o.hide_render=kg<.02;o.matrix_world=G_
+            if 'hang' in o: v=Vector(o['hang']);o.matrix_world=Matrix.Translation(G_@v)@Matrix.Scale(max(kg,.01),4)@Matrix.Translation(-v) # the chain hangs straight down however the head is held
 if ACT=='take': TITLE0=TITLE.matrix_world.copy();pose_at(**read_pose(0));HEAD0=HEAD[0].matrix_world.inverted()
 key={'take':key_take,'read':key_read,'wag':key_wag,'idle':key_idle,'lick':key_lick,'bat':key_bat,'enjoy':key_enjoy,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
 if FRAMES:

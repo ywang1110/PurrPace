@@ -58,7 +58,7 @@ Press **Start**, and the time ticks away in your menu bar, second by second. Pho
 
 And while you focus, your pet puts on its glasses, opens a book and reads beside you.
 
-<img src="docs/read.gif" width="420" alt="The pet reads a thick blue book with glasses sliding down its nose">
+<img src="docs/read.gif" width="420" alt="The pet reads a thick blue book in gold glasses on a string of pearls">
 
 Make your own tags, see where today went, and look back over your week.
 
