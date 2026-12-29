@@ -5,14 +5,15 @@ const clock = s => { const h = Math.floor(s / 3600), p = n => String(n).padStart
 let data, editing = false, sig = '', logged = '';
 const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function draw() {
-  const {today, tag, next, settings, week, seg, log} = data;
+  const {today, tag, next, settings, week, seg, log, held} = data;
   $('sum').textContent = clock(seg ? seg.sec : today.tagged);
-  $('sub').textContent = seg ? `这一段：${tag}。今天累计 ${clock(today.tagged)}` : `今天累计，没有在计时。一共用电脑 ${dur(today.total)}`;
-  const s = JSON.stringify([tag, next, settings.tags, editing]); // leave the buttons alone while only numbers change
+  $('sub').textContent = seg ? `这一段：${tag}${held ? '（已暂停）' : ''}。今天累计 ${clock(today.tagged)}` : `今天累计，没有在计时。一共用电脑 ${dur(today.total)}`;
+  const s = JSON.stringify([tag, held, next, settings.tags, editing]); // leave the buttons alone while only numbers change
   if (s !== sig) {
     sig = s; $('tags').classList.toggle('edit', editing); $('ed').textContent = editing ? '完成' : '删除标签';
     $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', editing ? '' : n === tag ? 'on' : !tag && n === next ? 'pick' : '', n); b.setAttribute('aria-pressed', n === (tag || next)); b.onclick = () => editing ? edit('removeTag', n) : edit(tag ? 'start' : 'next', n); return b; }));
     $('go').className = tag ? 'stop' : 'on'; $('go').textContent = tag ? `■ 结束 ${tag}` : `▶ 开始 ${next || ''}`; $('go').disabled = !tag && !next;
+    $('hold').hidden = !tag; $('hold').className = held ? 'on' : ''; $('hold').textContent = held ? '▶ 继续' : '⏸︎ 暂停';
   }
   if (document.activeElement !== $('pet')) $('pet').value = data.name;
   const l = JSON.stringify(log);
@@ -28,6 +29,7 @@ pet.on('data', d => { data = d; draw(); });
 $('ed').onclick = () => { editing = !editing; draw(); };
 $('add').onsubmit = e => { e.preventDefault(); if ($('name').value.trim()) edit('addTag', $('name').value); $('name').value = ''; };
 for (const k of ['stand', 'water']) for (const i of [k, k + 'm']) $(i).onchange = () => edit('reminder', {kind: k, on: $(k).checked, min: $(k + 'm').value});
+$('hold').onclick = () => edit('hold', !data.held);
 $('go').onclick = () => data.tag ? edit('end') : edit('start', data.next);
 $('drink').onclick = () => edit('drink'); $('login').onchange = () => edit('login', $('login').checked);
 $('pet').onchange = () => edit('name', $('pet').value);

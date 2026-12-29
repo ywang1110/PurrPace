@@ -53,13 +53,14 @@ const clock = s => { // 05:09, then 1:05:09 from one hour on
 const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function refresh() {
   const s = tracker.summary(Date.now()), old = s.log.at(-1), stopped = old ? `■ ${clock(old.sec)}` : ''; // the last stopped stretch stays next to the running one
-  if (tray) { tray.setTitle(s.seg ? `${stopped && stopped + '  '}${s.running ? '🐱' : '💤'} ${clock(s.seg.sec)}` : `🐱 ${stopped}`.trim(), {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}：${s.tag ? '正在记录 ' + s.tag : '没有在计时'}`); }
-  if (win && !win.isDestroyed()) win.webContents.send('timer', {on: !!s.tag, text: s.seg ? `结束 ${clock(s.seg.sec)}` : nextTag() ? `开始 ${nextTag()}` : '开始'});
+  if (tray) { tray.setTitle(s.seg ? `${stopped && stopped + '  '}${s.held ? '⏸︎' : s.running ? '🐱' : '💤'} ${clock(s.seg.sec)}` : `🐱 ${stopped}`.trim(), {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}：${s.tag ? (s.held ? '已暂停 ' : '正在记录 ') + s.tag : '没有在计时'}`); }
+  if (win && !win.isDestroyed()) win.webContents.send('timer', {on: !!s.seg, held: s.held, text: s.seg ? clock(s.seg.sec) : `开始 ${nextTag() || ''}`});
   if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, next: nextTag(), name: state.name, login: app.getLoginItemSettings().openAtLogin});
 }
 // Time is recorded only between start and end. start() also switches from one tag to another.
 function start(name) { if (!name) return openPanel(); tracker.setTag(name, Date.now()); state.tag = tracker.tag; if (state.tag) state.lastTag = state.tag; ended = null; save(); saveLog(); hideBubble(); refresh(); }
 function end() { tracker.setTag(null, Date.now()); state.tag = null; save(); saveLog(); refresh(); }
+function hold(on) { tracker.hold(on, Date.now()); saveLog(); refresh(); }
 function tick() {
   const before = tracker.tag, e = tracker.tick(Date.now(), powerMonitor.getSystemIdleTime(), locked);
   if (e === 'dismiss') hideBubble();
@@ -67,9 +68,9 @@ function tick() {
   if (before && !tracker.tag) { ended = before; state.tag = null; save(); saveLog(); } // away for 5 minutes
   if (ended && !bubbleKind && !locked) showBubble('ended');
   refresh();
-  const {seg, running} = tracker.summary(Date.now());
+  const {seg, held, running} = tracker.summary(Date.now());
   if (running === away && !locked) { away = !running; nap(away); } // dozes off when you leave and wakes when you are back
-  const shown = seg && running ? seg.sec : 0;
+  const shown = seg && running && !held ? seg.sec : 0;
   setTimeout(tick, Math.max(200, 1010 - shown % 1 * 1000)); // wake just after the shown second changes, so none is skipped
 }
 
@@ -114,6 +115,7 @@ function past() { // today's finished stretches, newest first
   return [{type: 'separator'}, {label: '今天停掉的', enabled: false}, ...log.map(s => ({label: `■ ${clock(s.sec)}  ${s.tag}  ${hm(s.start)}–${hm(s.end)}`, click: () => openPanel()})), {type: 'separator'}];
 }
 const menu = () => Menu.buildFromTemplate([
+  ...(tracker.tag ? [tracker.held ? {label: '▶ 继续', click: () => hold(false)} : {label: '⏸︎ 暂停', click: () => hold(true)}] : []),
   tracker.tag ? {label: `■ 结束 ${tracker.tag}`, click: end} : {label: `▶ 开始 ${nextTag() || ''}`, click: () => start(nextTag())},
   {label: tracker.tag ? '换成' : '开始别的', submenu: tracker.settings.tags.filter(n => n !== (tracker.tag || nextTag())).map(n => ({label: n, click: () => start(n)}))},
   ...past(),
@@ -155,7 +157,7 @@ ipcMain.on('woke', () => { napping = false; });
 ipcMain.on('drag-start', () => { const c = screen.getCursorScreenPoint(), b = win.getBounds(); drag = {dx: c.x - b.x, dy: c.y - b.y}; });
 ipcMain.on('drag-move', () => { if (!drag) return; const c = screen.getCursorScreenPoint(); win.setPosition(c.x - drag.dx, c.y - drag.dy); });
 ipcMain.on('drag-end', () => { if (!drag) return; drag = null; win.setBounds(clamp(win.getBounds())); save(); });
-ipcMain.on('timer', () => tracker.tag ? end() : start(nextTag()));
+ipcMain.on('timer', (e, what) => what === 'end' ? end() : tracker.tag ? hold(!tracker.held) : start(nextTag()));
 ipcMain.on('menu', () => { drag = null; menu().popup({window: win}); });
 ipcMain.on('answer', (e, yes) => {
   const k = bubbleKind; hideBubble();
@@ -164,7 +166,7 @@ ipcMain.on('answer', (e, yes) => {
   else if (k) { tracker.answer(Date.now(), k, yes); const water = k === 'water'; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
-  start: v => start(v), end,
+  start: v => start(v), end, hold: v => hold(!!v),
   next: v => { state.lastTag = String(v); save(); },
   name: v => { state.name = String(v).trim().slice(0, 20); save(); hideBubble('name'); },
   addTag: v => { if (tracker.addTag(v) && !tracker.tag) { state.lastTag = String(v).trim().slice(0, 40); save(); } },

@@ -41,4 +41,9 @@ t=new Tracker();t.tick(T0,0);t.setTag('学习',T0);ev=run(t,T0,3700,()=>0);A.dee
 t.asking='stand';t.setTag('工作',T0+3800e3);A.equal(t.asking,null);A.equal(t.dry,0);
 // away for 5 minutes: the stretch ends where the input ended
 t=new Tracker();t.tick(T0,0);t.setTag('学习',T0);run(t,T0,100,()=>0);run(t,T0+100e3,400,s=>s);v=t.summary(T0+500e3);A.equal(v.seg,null);near(v.log[0].sec,100,6,'auto end');near((v.log[0].end-T0)/1000,100,6,'end time');
+// paused by hand: neither the stretch nor its reminders move, and being away does not end it; going on continues the same stretch
+t=new Tracker();t.tick(T0,0);t.setTag('学习',T0);run(t,T0,600,()=>0);t.hold(true,T0+600500);ev=run(t,T0+600e3,3600,()=>0);A.deepEqual(ev,[]);run(t,T0+4200e3,1200,s=>s);v=t.summary(T0+5400e3);near(v.seg.sec,600.5,.01,'held');A(v.held);near(v.today.tags.学习,600.5,.01,'tag held');A(v.today.total>4100);
+r=new Tracker(JSON.parse(JSON.stringify(t)));r.resume(false);A(r.held);near(r.summary(T0+5400e3).seg.sec,600.5,.01,'held over a restart');
+run(t,T0+5400e3,5,()=>0);t.hold(false,T0+5405e3);ev=run(t,T0+5405e3,2500,()=>0);A.equal(ev[0][1],'stand');near(ev[0][0],2400,6,'stand after going on');v=t.summary(T0+7905e3);A.equal(v.log.length,0);near(v.seg.sec,3100,3,'same stretch');
+t.hold(true,T0+7905e3);t.setTag(null,T0+7910e3);A(!t.held);near(t.day(T0).log[0].sec,3100,3,'ended while held');t.hold(true);A(!t.held);
 console.log('all ok');

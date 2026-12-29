@@ -2,9 +2,10 @@
 <style>html,body{margin:0;height:100%;overflow:hidden;background:transparent;user-select:none;cursor:grab}
 body.drag{cursor:grabbing}#rest,video{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}video{visibility:hidden}
 body.toy{cursor:none}#toy{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#timer{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);max-width:94%;box-sizing:border-box;padding:4px 12px;border-radius:99px;background:#8a6aa8;color:#fff;font:600 13px/1.5 ui-rounded,-apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;cursor:pointer}
-#timer.show{opacity:1;visibility:visible}#timer.on{background:#fffdfb;color:#5d4a70;box-shadow:inset 0 0 0 1.5px #d9cbe6}#timer:active{filter:brightness(.93)}
+#timer{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);max-width:96%;display:flex;gap:4px;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;cursor:pointer}
+#timer.show{opacity:1;visibility:visible}#timer span{padding:4px 10px;border-radius:99px;background:#8a6aa8;color:#fff;font:600 13px/1.5 ui-rounded,-apple-system,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#timer #end,#timer.run #go{background:#fffdfb;color:#5d4a70;box-shadow:inset 0 0 0 1.5px #d9cbe6}#end{flex:none}#end[hidden]{display:none}#timer span:active{filter:brightness(.93)}
 .z{position:absolute;left:66%;top:16%;font:700 7vw ui-rounded,-apple-system,sans-serif;color:#a88cc6;text-shadow:0 0 3px #fff,0 0 3px #fff;opacity:0;pointer-events:none}
 .zzz .z{animation:z 4s ease-out infinite}.z+.z{animation-delay:1.3s!important;font-size:5vw}
 @keyframes z{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(9vw,-15vw) rotate(12deg)}}</style>
-<body><span class="z">z</span><span class="z">z</span><div id="timer"></div><script src="pet.js"></script>
+<body><span class="z">z</span><span class="z">z</span><div id="timer"><span id="go"></span><span id="end">■ 结束</span></div><script src="pet.js"></script>

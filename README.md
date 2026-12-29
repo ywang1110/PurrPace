@@ -52,7 +52,7 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 
 <img src="docs/panel.png" width="720" alt="The Today panel with time per tag and the last seven days">
 
-Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **End**, and nothing you do on your computer counts until you start again. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. Every start counts from zero, so you see how long this stretch has been. The ones before it stay in the menu bar, and the totals wait in your day's overview. No rigid 25-minute rounds.
+Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **Pause**, and nothing you do on your computer counts until you press **Resume**. Done? Press **End**. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. Every start counts from zero, so you see how long this stretch has been. The ones before it stay in the menu bar, and the totals wait in your day's overview. No rigid 25-minute rounds.
 
 And while you focus, your pet sits quietly beside you.
 
