@@ -8,8 +8,10 @@ case "$C" in
   bat) N=60 FPS=24 ;;
   wag) N=48 FPS=24 ;;
   idle|sleep) N=48 FPS=12 ;;
+  read) N=72 FPS=12 ;;
+  take) N=30 FPS=24 ;; # put.webm is the same clip backwards
   doze) N=36 FPS=24 ;; # wake.webm is the same clip backwards
-  *) echo "usage: render.sh wave|lick|drink|enjoy|bat|wag|idle|sleep|doze" >&2; exit 1 ;;
+  *) echo "usage: render.sh wave|lick|drink|enjoy|bat|wag|idle|sleep|doze|take|read" >&2; exit 1 ;;
 esac
 encode() { ffmpeg -v error -y -framerate "$FPS" -i "$1/%03d.png" "${@:3}" -c:v libvpx-vp9 -row-mt 1 -pix_fmt yuva420p -crf 24 -b:v 0 "../app/$2.webm"; }
 export ACT=$C; mkdir -p "out/$C"; pids=()
@@ -19,3 +21,4 @@ python fade.py "out/$C" "out/$C-faded"
 encode "out/$C-faded" "$C"
 if [ "$C" = wave ]; then cp "out/$C-faded/000.png" ../app/rest.png; fi
 if [ "$C" = doze ]; then encode "out/$C-faded" wake -vf reverse; fi
+if [ "$C" = take ]; then encode "out/$C-faded" put -vf reverse; fi

@@ -6,27 +6,34 @@ const rest = new Image(); rest.id = 'rest'; rest.src = blob('rest.png', 'image/p
 const button = document.getElementById('timer'); document.body.append(button); // start or end recording, shown while the pointer is on the pet
 
 // ---- clips ----
-// wave, lick, drink, bat and enjoy start and end in the rest pose. doze leads into the sleep loop; wake leads back to rest.
+// Most clips start and end in the rest pose. doze leads into the sleep loop and wake leads back; take leads into reading and put leads back.
 const clips = {};
-for (const name of ['wave', 'lick', 'drink', 'bat', 'enjoy', 'idle', 'wag', 'doze', 'sleep', 'wake']) {
+for (const name of ['wave', 'lick', 'drink', 'bat', 'enjoy', 'idle', 'wag', 'doze', 'sleep', 'wake', 'take', 'read', 'put']) {
   if (!pet.has(name + '.webm')) continue; // a pet does not need every clip
   const v = document.createElement('video');
   v.muted = true; v.preload = 'auto'; v.loop = name === 'sleep'; v.src = blob(name + '.webm', 'video/webm');
   v.onended = () => { if (now === v) ended(name); };
   document.body.append(v); clips[name] = v;
 }
-let now = null, last = 'lick', timer, frozen = false, quiet = false, napping = false, freeze;
+let now = null, last = 'lick', timer, frozen = false, quiet = false, napping = false, freeze, after = null; // after: what to do once the book is down
 const still = () => !now || now === clips.idle || now === clips.wag; // small movements give way to anything else
 const asleep = () => now === clips.doze || now === clips.sleep;
+const reading = () => now === clips.take || now === clips.read || now === clips.put;
+const studious = () => quiet && clips.take && clips.read && clips.put && !frozen && !napping;
 const zzz = on => document.body.classList.toggle('zzz', on);
-function schedule() { clearTimeout(timer); if (!frozen && !napping) timer = setTimeout(fidget, quiet ? 6000 + Math.random() * 10000 : 8000 + Math.random() * 8000); }
+function schedule() {
+  clearTimeout(timer);
+  if (studious()) timer = setTimeout(() => { if (!now && studious()) show('take'); }, 2500); // back to the book soon after a break
+  else if (!frozen && !napping) timer = setTimeout(fidget, quiet ? 6000 + Math.random() * 10000 : 8000 + Math.random() * 8000);
+}
+function putDown(next) { after = next || after; if (now === clips.read) show('put'); } // take and put finish first
 function fidget() { // while you concentrate, only the tail and a little of the head; otherwise a wag, and now and then something bigger
   const small = !quiet && clips.wag ? 'wag' : 'idle';
   if (now) schedule(); else if (!quiet && Math.random() < .25) play(); else if (clips[small]) show(small); else schedule();
 }
 function hide(v) { v.style.visibility = 'hidden'; v.pause(); v.currentTime = 0; }
 function stop() {
-  clearTimeout(freeze); zzz(false);
+  clearTimeout(freeze); zzz(false); after = null;
   if (now) { const v = now; now = null; rest.style.visibility = 'visible'; hide(v); }
   schedule();
 }
@@ -45,7 +52,11 @@ function ended(name) {
     if (!napping) return show('wake');
     show('sleep'); zzz(true);
     freeze = setTimeout(() => { if (now === clips.sleep) now.pause(); }, 600000); // save power on long absences
-  } else if (name === 'enjoy' && stroking && !napping) show('enjoy'); // as long as the brushing goes on
+  } else if (name === 'take') show(after || !studious() ? 'put' : 'read');
+  else if (name === 'read') { // rests on its last frame between two rounds, to save power
+    timer = setTimeout(() => { if (now === clips.read) show('read'); }, 3000 + Math.random() * 5000);
+  } else if (name === 'put') { const next = after; stop(); if (napping) show('doze'); else if (next) show(next); else if (studious()) show('take'); }
+  else if (name === 'enjoy' && stroking && !napping) show('enjoy'); // as long as the brushing goes on
   else { stop(); if (napping) show('doze'); }
 }
 function wake() {
@@ -57,16 +68,22 @@ function play(name = pick(['wave', 'lick', 'drink'].filter(n => n !== last && cl
   if (frozen) return;
   if (sound) say(sound);
   if (asleep()) return wake();
-  if (!still()) return;
   if (!clips[name]) name = 'wave';
+  if (reading()) { last = name; return putDown(name); }
+  if (!still()) return;
   last = name; show(name);
 }
 pet.onPlay(({name, sound}) => play(name, sound));
-pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.doze) return; napping = true; clearTimeout(timer); if (!now) show('doze'); });
+pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.doze) return; napping = true; clearTimeout(timer); if (reading()) putDown(); else if (!now) show('doze'); });
 pet.on('timer', ({on, held, text}) => {
   const go = document.getElementById('go'); go.textContent = !on ? '▶ ' + text : held ? '▶ 继续' : '⏸︎ 暂停'; go.title = on ? text : '';
   document.getElementById('end').hidden = !on; button.classList.toggle('run', on && !held);
-  const calm = on && !held; if (calm === quiet) return; quiet = calm; if (!now) schedule(); });
+  const calm = on && !held; if (calm === quiet) return;
+  quiet = calm;
+  if (reading()) { if (!calm) putDown(); return; }
+  if (!still()) return; // whatever is playing goes on from here by itself
+  if (studious()) show('take'); else if (!now) schedule();
+});
 pet.onSleep(on => { frozen = on; if (on) { napping = false; pet.send('woke'); } purr(false); stop(); }); // screen locked
 
 // ---- sounds ----
@@ -163,8 +180,8 @@ function petting(e, on) { // stroking her back and forth, without a button, make
   if (on && d < 300) stroke += Math.hypot(e.screenX - lastMove.x, e.screenY - lastMove.y) / innerWidth; // in cat widths; just passing over is about one
   lastMove = {t, x: e.screenX, y: e.screenY};
   if (stroke < 1.2) return;
-  if (toy.kind === 'wand') { if (still()) { stroke = 0; play('bat'); } return; } // a lively wand gets swatted
-  stroking = true; purr(true); toy.love(); if (still() && !frozen && !napping && clips.enjoy) show('enjoy');
+  if (toy.kind === 'wand') { if (still() || reading()) { stroke = 0; play('bat'); } return; } // a lively wand gets swatted
+  stroking = true; purr(true); toy.love(); if (!frozen && !napping && clips.enjoy) { if (still()) show('enjoy'); else if (reading() && !after) putDown('enjoy'); }
   clearTimeout(petEnd); petEnd = setTimeout(() => { stroke = 0; stroking = false; purr(false); }, 900);
 }
 let hideButton;

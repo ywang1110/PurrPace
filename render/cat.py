@@ -515,13 +515,93 @@ def key_idle(i): # 4 s: barely moving, for when you concentrate
 def key_wag(i): # 2 s: a happy flick of the tail, nothing else
     t=i/FPS;w=math.pi*t;env=(1-math.cos(w))/2
     return act(yaw=1.5*math.sin(w)*env,roll=-1.5*env,br=math.sin(w)*env,ty=[a+env*g*math.sin(3*w-f_) for a,g,f_ in zip(REST_TAIL,(13,20,26),(0,.7,1.4))])
-key={'wag':key_wag,'idle':key_idle,'lick':key_lick,'bat':key_bat,'enjoy':key_enjoy,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
+if ACT in('read','take'): # round glasses and an open picture book
+    def tube(name,path,r,m,closed): # round wire along a path
+        p=np.asarray(path,float);n=len(p);K=14;tn=nz(np.roll(p,-1,0)-np.roll(p,1,0)) if closed else nz(np.gradient(p,axis=0))
+        a_=np.cross(tn,np.broadcast_to(A(.13,.97,.2),p.shape));a_=nz(a_);b_=np.cross(tn,a_);th=np.linspace(0,2*np.pi,K,endpoint=False)
+        v=(p[:,None]+r*(np.cos(th)[None,:,None]*a_[:,None]+np.sin(th)[None,:,None]*b_[:,None])).reshape(-1,3)
+        i,j=np.meshgrid(np.arange(n if closed else n-1),np.arange(K),indexing='ij');i2=(i+1)%n;q=np.stack([i*K+j,i2*K+j,i2*K+(j+1)%K,i*K+(j+1)%K],-1).reshape(-1,4);return mk(name,v,q,m)
+    STY=os.environ.get('STY','rose');GRY=float(os.environ.get('GRY','.150'));FW=float(os.environ.get('FW',{'gold':'.0048','rose':'.0068'}.get(STY,'.0135')))
+    metal=lambda n,c:mat(n,Base_Color=hexc(c),Roughness=.2,Metallic=1.)[0]
+    def acetate(c,c2=None): # translucent plastic, plain or mottled like tortoiseshell
+        m,nt,b=mat('frame',Base_Color=hexc(c),Roughness=.12,Coat_Weight=.8,Coat_Roughness=.05,Subsurface_Weight=.35,Subsurface_Radius=(.05,.04,.05),Subsurface_Scale=.4)
+        if c2:
+            n=nt.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=3;r=nt.nodes.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.42;r.color_ramp.elements[1].position=.58
+            r.color_ramp.elements[0].color=(*hexc(c2),1);r.color_ramp.elements[1].color=(*hexc(c),1);nt.links.new(n.outputs[0],r.inputs[0]);nt.links.new(r.outputs[0],b.inputs['Base Color'])
+        return m
+    gf={'gold':lambda:metal('frame','#d9982f'),'rose':lambda:metal('frame','#d98f7e'),'lilac':lambda:acetate('#b9a2d6'),'shell':lambda:acetate('#b57a45','#5b3320'),'brow':lambda:metal('frame','#d9982f'),'lens':lambda:metal('frame','#d9982f')}[STY]()
+    if STY=='brow': FW=.0055;brow=acetate('#22365a')
+    GR,GC=float(os.environ.get('GR','.185')),A(float(os.environ.get('GCX','.232')),float(os.environ.get('GGY','-.250')),float(os.environ.get('GCZ','.345')))
+    th=np.linspace(0,2*np.pi,72,endpoint=False)
+    if STY!='lens':
+        for sg in(-1,1):
+            c=GC*A(sg,1,1);ex_=nz(A(1,0,-.30*sg));ey_=nz(A(0,1,.10))
+            tube('hat',posed(c+GR*(np.cos(th)[:,None]*ex_+GRY/GR*np.sin(th)[:,None]*ey_)),FW*HS,gf,True)
+            t=np.linspace(0,1,14)[:,None];p0=c+sg*GR*ex_+A(0,.03,0);p1=A(sg*.475,.05,-.08);tube('hat',posed(p0+(p1-p0)*t+A(sg*.075,0,.03)*np.sin(np.pi*t)),.9*FW*HS,gf,False)
+        if STY=='brow': # a navy upper half on a gold wire
+            for sg in(-1,1):
+                c=GC*A(sg,1,1);h=np.linspace(-.06*np.pi,1.06*np.pi,44);tube('hat',posed(c+GR*(np.cos(h)[:,None]*nz(A(1,0,-.30*sg))+GRY/GR*np.sin(h)[:,None]*nz(A(0,1,.10)))+A(0,.004,.002)),.0145*HS,brow,False)
+        t=np.linspace(-1,1,16)[:,None];x0=GC[0]-GR*.94;tube('hat',posed(np.concatenate([x0*t,GC[1]+.045+.022*(1-t*t),GC[2]+.034+.012*(1-t*t)],1)),FW*HS,gf,False)
+    def slab(name,xs,zo,zi,y0,y1,m): # a curved sheet or block, standing up
+        n=len(xs);v=np.array([[x,y,z] for y in(y0,y1) for f_ in(zo,zi) for x,z in zip(xs,f_)]);q=[]
+        for i in range(n-1): q+=[[i,i+1,2*n+i+1,2*n+i],[n+i+1,n+i,3*n+i,3*n+i+1],[2*n+i,2*n+i+1,3*n+i+1,3*n+i],[i+1,i,n+i,n+i+1]]
+        for i in(0,n-1): q.append([i,n+i,3*n+i,2*n+i])
+        return v,np.array(q),name,m
+    BW,BH=.62,float(os.environ.get('BH','.78'));SLP=.34;cvm,_,_=mat('cover',Base_Color=hexc(os.environ.get('CV','#1f2f4a')),Roughness=.5,Sheen_Weight=.15);pgm,_,_=mat('page',Base_Color=hexc('#f1e3c2'),Roughness=.8);dcm,_,_=mat('gilt',Base_Color=hexc('#d9ab4f'),Roughness=.28,Metallic=.85)
+    x=np.linspace(-BW,BW,61);zc=-SLP*np.sqrt(x*x+.05**2)+SLP*.05;parts=[slab('cover',x,zc,zc-.018,0,BH,cvm)]
+    for sg in(-1,1):
+        u=np.linspace(.012,BW-.03,30);z0=-SLP*np.sqrt(u*u+.05**2)+SLP*.05-.0185;parts.append(slab('page',sg*u,z0,z0-.105*ss(0,.10,u)**.6-.004,.025,BH-.025,pgm))
+    def gilt(x0,x1,y0,y1): # a gold bar lying on the cover
+        u=np.linspace(x0,x1,max(2,int(abs(x1-x0)/.02)));z=-SLP*np.sqrt(u*u+.05**2)+SLP*.05;parts.append(slab('gilt',u,z+.005,z-.002,y0,y1,dcm))
+    for sg in(-1,1):
+        X0,X1,Y0,Y1=.115,BW-.045,.05,BH-.05
+        for d,w_ in((0,.013),(.030,.006)): # double frame
+            a_,b_=sorted((sg*(X0+d),sg*(X1-d)));gilt(a_,b_,Y0+d,Y0+d+w_);gilt(a_,b_,Y1-d-w_,Y1-d);gilt(a_,a_+w_,Y0+d,Y1-d);gilt(b_-w_,b_,Y0+d,Y1-d)
+    for y in(.07,.20,.58,.71): gilt(-.045,.045,y*BH/.78,y*BH/.78+.016) # bands on the spine
+    cu=bpy.data.curves.new('title','FONT');cu.body=os.environ.get('TT','CLASSICS');cu.font=bpy.data.fonts.load(os.environ['SERIF']) if os.environ.get('SERIF') else cu.font;cu.size=.085;cu.align_x='CENTER';cu.align_y='CENTER';cu.extrude=.003;cu.materials.append(dcm);TITLE=link(bpy.data.objects.new('gilt.t',cu))
+    ang=math.atan(SLP);cx=(X0+X1)/2;um=nz(A(1,0,-SLP));ORN=D@np.diag([.045,.045,.004])
+    gilt(cx-.13,cx+.13,.52*BH/.78,.52*BH/.78+.007);gilt(cx-.13,cx+.13,.36*BH/.78,.36*BH/.78+.007)
+    BKR=eul(0,float(os.environ.get('BT','26')),0);BKP=A(-.03,-2.035,float(os.environ.get('BZ','.62')))
+    BOOK=[mk(n,v@BKR.T+BKP,q,m) for v,q,n,m in parts]
+    fx=BKR@um;fy=BKR@A(0,1,0);fz=np.cross(fx,fy);p=BKR@A(cx,.445*BH/.78,-SLP*(math.hypot(cx,.05)-.05)+.004)+BKP
+    TITLE.matrix_world=Matrix(np.vstack([np.c_[C3@np.stack([fx,fy,fz],1),B2(p)],[0,0,0,1]]).tolist())
+LENS=[]
+def magnifier(): # held up in front of one eye; a real convex lens, so the eye behind it looks bigger
+    bpy.context.view_layer.update();e=np.array(EYES[0].matrix_world)@np.r_[np.array([v.co for v in EYES[0].data.vertices]).mean(0),1];back=lambda v:C3.T@np.asarray(v)[:3];eye=back(e)
+    a=dict(up=PW[0],lo=PW[1],pw=PW[2],out=PW[3],ty=REST_TAIL,tz=(0,0,0),br=0,lean=0);paw=body_def(bv,WB,a)[WB['pw']>.95].mean(0)
+    cam_=A(-.15,.35,7.6);n=nz(cam_-eye);c=eye+n*float(os.environ.get('LD','.34'))+A(*map(float,os.environ.get('LO3','0,-.02,0').split(',')));R_=float(os.environ.get('LR','.225'));print('eye',eye,'paw',paw)
+    ex_=nz(np.cross(A(0,1,0),n));ey_=np.cross(n,ex_);th=np.linspace(0,2*np.pi,96,endpoint=False);tube('frame',c+R_*(np.cos(th)[:,None]*ex_+np.sin(th)[:,None]*ey_),.020,gf,True)
+    gm,_,_=mat('glass',Base_Color=(1,1,1),Roughness=0.,Transmission_Weight=1.,IOR=1.45);T_=float(os.environ.get('LT','.034'));rc=(R_*R_+T_*T_)/(2*T_);rr=np.linspace(0,R_*.985,26);zf=np.sqrt(rc*rc-rr*rr)-(rc-T_)
+    pr=[(q,z) for q,z in zip(rr,zf)]+[(q,-z) for q,z in list(zip(rr,zf))[::-1]];K=96;v=np.array([c+q*(math.cos(t)*ex_+math.sin(t)*ey_)+z*n for q,z in pr for t in th]);m=len(pr)
+    i,j=np.meshgrid(np.arange(m-1),np.arange(K),indexing='ij');o=mk('glass',v,np.stack([i*K+j,(i+1)*K+j,(i+1)*K+(j+1)%K,i*K+(j+1)%K],-1).reshape(-1,4),gm);o.visible_shadow=o.visible_diffuse=False;sc.cycles.film_transparent_glass=True
+    d=nz(paw+A(*map(float,os.environ.get('GRIP','0,0,.03').split(',')))-c);wood=acetate('#5b3320');p0=c+d*(R_+.02);t=np.linspace(0,1,24)[:,None];tube('frame',p0+d*.09*t,.022,gf,False);L_=np.linalg.norm(paw-p0)+.16;q=p0+d*.08+d*(L_-.08)*t
+    tube('frame',q,.034,wood,False);mk('frame',D*.036+q[-1],Q,gf)
+def key_read(i): # 6 s loop: quietly reading, the tail stirs a little
+    if STY=='lens' and not LENS: pose_at(**read_pose(0));LENS.append(magnifier())
+    return read_pose(i)
+def read_pose(i):
+    t=i/FPS;w=2*math.pi*t/6;bl=track(t,(3.9,0),(4.05,1),(4.14,1),(4.32,0))
+    return act(yaw=2+.8*math.sin(w),pit=RP+.7*math.sin(w-.6),roll=2,blink=HL_+(1-HL_)*bl,gx=5*math.sin(2*w),gy=float(os.environ.get('GZE','-20')),paw=PW,br=math.sin(2*w),ears={-1:(0,0),1:(0,0)},ty=[a+g*math.sin(2*w-f_) for a,g,f_ in zip(REST_TAIL,(5,8,12),(0,.7,1.4))])
+HL_=float(os.environ.get('HL','.3'));PW=tuple(map(float,os.environ.get('PW','-78,-22,34,6' if os.environ.get('STY')=='lens' else '-62,-14,60,0').split(',')));RP=float(os.environ.get('RP','19'))
+def key_take(i): # 1.25 s, from the rest pose to the first frame of the reading loop: paw up, glasses on, the book opens under the paw
+    t=i/FPS;a=dict(dict(blink=0,gx=0,gy=0,br=0,paw=(0,0,0,0),ears={-1:(0,0),1:(0,0)}),**act());b=read_pose(0);k=track(t,(.35,0),(1.18,1));bl=track(t,(.30,0),(.42,1),(.50,1),(.68,0))
+    o={n:float(mix(a[n],b[n],k)) for n in('yaw','pit','roll','gx','gy','br')};o['blink']=max(bl,b['blink']*k);o['ears']=b['ears'];o['ty']=[float(mix(x,y,k)) for x,y in zip(a['ty'],b['ty'])]
+    up=track(t,(.04,0),(.42,1.28),(.62,1.28),(1.0,1));o['paw']=tuple(x*up for x in PW);return o
+def props(i): # scale the book and the glasses in
+    t=i/FPS;kb=track(t,(.38,0),(.70,1.06),(.86,1));kg=track(t,(.26,0),(.52,1.10),(.64,1));b=Vector(B2(BKP));B_=Matrix.Translation(b)@Matrix.Scale(max(kb,.01),4)@Matrix.Translation(-b)
+    for o in BOOK: o.hide_render=kb<.02;o.matrix_world=B_
+    TITLE.hide_render=kb<.02;TITLE.matrix_world=B_@TITLE0
+    c=Vector(B2(posed(A(0,GC[1],GC[2])[None])[0]));G_=HEAD[0].matrix_world@HEAD0@Matrix.Translation(c)@Matrix.Scale(max(kg,.01),4)@Matrix.Translation(-c) # the glasses were fitted to the reading pose
+    for o in sc.objects:
+        if o.name.split('.')[0]=='hat': o.hide_render=kg<.02;o.matrix_world=G_
+if ACT=='take': TITLE0=TITLE.matrix_world.copy();pose_at(**read_pose(0));HEAD0=HEAD[0].matrix_world.inverted()
+key={'take':key_take,'read':key_read,'wag':key_wag,'idle':key_idle,'lick':key_lick,'bat':key_bat,'enjoy':key_enjoy,'doze':key_doze,'sleep':key_sleep,'drink':key_drink}.get(ACT,key)
 if FRAMES:
     import os;os.makedirs(out,exist_ok=True);bpy.data.objects['set'].hide_render=True
     v=np.array([[x,-2.045,z] for z in(-6,6) for x in(-8,8)],float);pl=mk('ground',v,np.array([[0,1,3,2]]),fl);pl.is_shadow_catcher=True
     sc.render.film_transparent=True;sc.render.image_settings.color_mode='RGBA';sc.render.use_persistent_data=False;sc.render.image_settings.file_format='PNG'
     fr=[int(x) for x in FRAMES.split(',')] if ':' not in FRAMES else range(*map(int,FRAMES.split(':')))
     for i in fr:
-        t1=time.time();pose_at(**key(i));sc.render.filepath=f'{out}/{i:03d}.png';bpy.ops.render.render(write_still=True);print('frame',i,round(time.time()-t1,1),flush=True)
+        t1=time.time();pose_at(**key(i));ACT=='take' and props(i);sc.render.filepath=f'{out}/{i:03d}.png';bpy.ops.render.render(write_still=True);print('frame',i,round(time.time()-t1,1),flush=True)
     sys.exit()
 sc.render.filepath=out;sc.render.image_settings.file_format='PNG';print('scene',round(time.time()-T0,1));bpy.ops.render.render(write_still=True);print('done',round(time.time()-T0,1))

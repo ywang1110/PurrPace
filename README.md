@@ -54,7 +54,9 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 
 Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **Pause**, and nothing you do on your computer counts until you press **Resume**. Done? Press **End**. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. Every start counts from zero, so you see how long this stretch has been. The ones before it stay in the menu bar, and the totals wait in your day's overview. No rigid 25-minute rounds.
 
-And while you focus, your pet sits quietly beside you.
+And while you focus, your pet puts on its glasses, opens a book and reads beside you.
+
+<img src="docs/read.gif" width="420" alt="The pet reads a thick blue book with glasses sliding down its nose">
 
 Make your own tags, see where today went, and look back over your week.
 
