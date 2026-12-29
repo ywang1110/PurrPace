@@ -94,7 +94,7 @@ function placeBubble() {
 }
 function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); }
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
-function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', 'call'); }
+function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', kind === 'water' || tracker.both ? undefined : 'call'); } // no meowing about water
 
 function openPanel(focus) {
   const ready = () => { panel.show(); app.focus({steal: true}); if (focus === 'name') panel.webContents.send('focus', 'name'); };
@@ -161,7 +161,7 @@ ipcMain.on('answer', (e, yes) => {
   const k = bubbleKind; hideBubble();
   if (k === 'hello' || k === 'name') { if (yes) openPanel(k); }
   else if (k === 'ended') { const t = ended; ended = null; if (yes) start(t); }
-  else if (k) { const both = tracker.both; tracker.answer(Date.now(), k, yes); if (yes) play(k === 'water' || both ? 'drink' : 'lick', 'meow'); saveLog(); refresh(); }
+  else if (k) { const both = tracker.both; tracker.answer(Date.now(), k, yes); const water = k === 'water' || both; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
   start: v => start(v), end,
