@@ -60,8 +60,8 @@ Make your own tags, see where today went, and look back over your week.
 
 ## Someone looks after you, too
 
-- 🧍 **50 minutes into a stretch?** You'll get a wave and an invitation to stand up and have a sip.
-- 💧 **Forgot to drink?** Time for a sip, together.
+- 🧍 **50 minutes into a stretch?** You'll get a wave and an invitation to stand up.
+- 💧 **An hour in?** Time for a quiet sip, together.
 - 🌙 **Busy right now?** Say "in 10 minutes". It will wait.
 
 You choose how often it asks.

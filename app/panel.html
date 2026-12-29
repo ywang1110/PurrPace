@@ -26,8 +26,8 @@ form{display:flex;gap:7px;margin-top:9px}form input{flex:1;min-width:0}input[typ
 <h2>最近 7 天（标签时间）</h2><div class="week" id="week"></div>
 <h2>提醒</h2>
 <label class="row"><input type="checkbox" id="stand"><span>每一段满</span><input type="number" id="standm" min="5" max="240" step="5" aria-label="站立提醒分钟数"><span>分钟提醒站立</span><span class="soft num" id="sc"></span></label>
-<label class="row"><input type="checkbox" id="water"><span>每用电脑</span><input type="number" id="waterm" min="5" max="240" step="5" aria-label="喝水提醒分钟数"><span>分钟提醒喝水</span><span class="soft num" id="wc"></span></label>
+<label class="row"><input type="checkbox" id="water"><span>每一段满</span><input type="number" id="waterm" min="5" max="240" step="5" aria-label="喝水提醒分钟数"><span>分钟提醒喝水</span><span class="soft num" id="wc"></span></label>
 <div class="row"><button id="drink">刚喝了水</button></div>
 <label class="row"><input type="checkbox" id="login"><span>开机时自动启动</span></label>
-<p class="soft">点了开始才会计时，点了结束就停。忘了点的话，5 分钟没有动鼠标和键盘会自动结束，那 5 分钟不算。没有计时的时候，按连续用电脑的时间提醒站立。记录只存在这台电脑上。</p>
+<p class="soft">点了开始才会计时，点了结束就停。忘了点的话，5 分钟没有动鼠标和键盘会自动结束，那 5 分钟不算。没有计时的时候，按用电脑的时间提醒。记录只存在这台电脑上。</p>
 <script src="panel.js"></script>

@@ -58,7 +58,7 @@ function refresh() {
   if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, next: nextTag(), name: state.name, login: app.getLoginItemSettings().openAtLogin});
 }
 // Time is recorded only between start and end. start() also switches from one tag to another.
-function start(name) { if (!name) return openPanel(); tracker.setTag(name, Date.now()); state.tag = tracker.tag; if (state.tag) state.lastTag = state.tag; ended = null; save(); saveLog(); hideBubble('hello'); hideBubble('ended'); refresh(); }
+function start(name) { if (!name) return openPanel(); tracker.setTag(name, Date.now()); state.tag = tracker.tag; if (state.tag) state.lastTag = state.tag; ended = null; save(); saveLog(); hideBubble(); refresh(); }
 function end() { tracker.setTag(null, Date.now()); state.tag = null; save(); saveLog(); refresh(); }
 function tick() {
   const before = tracker.tag, e = tracker.tick(Date.now(), powerMonitor.getSystemIdleTime(), locked);
@@ -76,7 +76,7 @@ function tick() {
 // ---- speech bubble ----
 const SAY = {
   name: () => ({text: '你好呀！给我起个名字吧', yes: '起名字', no: '以后再说'}),
-  stand: () => ({text: `${tracker.seg ? '这一段已经' : '已经连续用电脑'} ${Math.round((tracker.seg ? tracker.seg.sec : tracker.sat) / 60)} 分钟啦，站起来伸个懒腰${tracker.both ? '，再喝口水' : ''}吧`, yes: '站起来了', no: '10 分钟后'}),
+  stand: () => ({text: `${tracker.seg ? '这一段已经' : '已经连续用电脑'} ${Math.round((tracker.seg ? tracker.seg.sec : tracker.sat) / 60)} 分钟啦，站起来陪我伸个懒腰吧`, yes: '站起来了', no: '10 分钟后'}),
   water: () => ({text: '该喝水啦，喝一口再继续', yes: '喝了', no: '10 分钟后'}),
   ended: () => ({text: `5 分钟没有动静，我先帮你结束了“${ended.length > 12 ? ended.slice(0, 12) + '…' : ended}”。要再开一段吗？`, yes: '再开一段', no: '先不用'}),
   hello: () => ({text: '今天想先做什么？我帮你记时间', yes: '选一个', no: '先不用'}),
@@ -94,7 +94,7 @@ function placeBubble() {
 }
 function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); }
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
-function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', kind === 'water' || tracker.both ? undefined : 'call'); } // no meowing about water
+function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', kind === 'water' ? undefined : 'call'); } // no meowing about water
 
 function openPanel(focus) {
   const ready = () => { panel.show(); app.focus({steal: true}); if (focus === 'name') panel.webContents.send('focus', 'name'); };
@@ -161,7 +161,7 @@ ipcMain.on('answer', (e, yes) => {
   const k = bubbleKind; hideBubble();
   if (k === 'hello' || k === 'name') { if (yes) openPanel(k); }
   else if (k === 'ended') { const t = ended; ended = null; if (yes) start(t); }
-  else if (k) { const both = tracker.both; tracker.answer(Date.now(), k, yes); const water = k === 'water' || both; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
+  else if (k) { tracker.answer(Date.now(), k, yes); const water = k === 'water'; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
   start: v => start(v), end,

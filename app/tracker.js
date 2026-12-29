@@ -13,12 +13,12 @@ class Tracker {
     this.settings = {...structuredClone(DEFAULTS), ...data.settings};
     this.days = data.days || {};
     this.tag = null; this.last = null; this.pending = 0;
-    this.sat = 0; this.dry = 0;            // active seconds since the last break / drink
-    this.due = {stand: 0, water: 0};       // extra seconds added by a snooze
+    const run = data.seg ? data.seg.sec : 0; this.sat = data.sat ?? run; this.dry = data.dry ?? run; // active seconds since the last break / drink
+    this.due = {stand: 0, water: 0, ...data.due};       // extra seconds added by a snooze
     this.asking = null;
     this.seg = data.seg || null;           // the running stretch: {tag, start, end, sec}. Each start opens a new one
   }
-  toJSON() { return {settings: this.settings, days: this.days, seg: this.seg}; }
+  toJSON() { return {settings: this.settings, days: this.days, seg: this.seg, sat: this.sat, dry: this.dry, due: this.due}; }
   day(ms) { return this.days[dayKey(ms)] ||= {total: 0, tags: {}, stand: 0, water: 0}; }
   add(ms, s) { const d = this.day(ms); d.total += s; if (this.tag) d.tags[this.tag] = (d.tags[this.tag] || 0) + s; if (this.seg) { this.seg.sec += s; this.seg.end = ms; } }
   // Starting, switching and ending are up to the user. Quiet seconds so far (reading, say) still belong to the old tag.
@@ -26,12 +26,12 @@ class Tracker {
     if (this.last !== null && !this.paused && ms > this.last && ms - this.last < GAP * 1000) { this.pending += (ms - this.last) / 1000; this.last = ms; }
     this.commit(); this.close();
     this.tag = this.settings.tags.includes(name) ? name : null;
-    if (this.tag) { this.seg = {tag: this.tag, start: ms, end: ms, sec: 0}; this.sat = 0; this.due.stand = 0; } // the stand reminder follows this stretch
+    if (this.tag) { this.seg = {tag: this.tag, start: ms, end: ms, sec: 0}; this.sat = this.dry = 0; this.due = {stand: 0, water: 0}; this.asking = null; } // both reminders count from this start
   }
   // Puts a finished stretch in the list of the day it ended.
   close() { const s = this.seg; this.seg = null; if (s && s.sec >= 1) (this.day(s.end).log ||= []).push(s); }
   // After a quick restart the stretch goes on; otherwise it is finished.
-  resume(quick) { if (quick && this.seg && this.settings.tags.includes(this.seg.tag)) { this.tag = this.seg.tag; this.sat = this.seg.sec; } else this.close(); }
+  resume(quick) { if (quick && this.seg && this.settings.tags.includes(this.seg.tag)) this.tag = this.seg.tag; else { this.close(); this.sat = this.dry = 0; this.due = {stand: 0, water: 0}; } }
 
   commit() { const s = this.pending; this.pending = 0; if (s) { this.add(this.last, s); this.sat += s; this.dry += s; } }
 
@@ -55,18 +55,16 @@ class Tracker {
     this.pending += dt;
     if (idle >= dt + 1) return null;
     this.commit();
-    if (this.asking) return null;
     for (const [k, v] of [['stand', this.sat], ['water', this.dry]]) {
-      const c = this.settings[k], left = this.settings.stand.min * 60 + this.due.stand - this.sat;
-      if (k === 'water' && this.seg && this.settings.stand.on && left > 0 && left <= 900) continue; // soon asked together with standing
-      if (c.on && v >= c.min * 60 + this.due[k]) { this.asking = k; this.both = k === 'stand' && this.settings.water.on && this.dry >= this.settings.water.min * 30; return k; } // one reminder for both, unless you drank recently
+      const c = this.settings[k];
+      if (this.asking === k || this.asking === 'water') continue; // water may take over from an unanswered stand, which then comes back
+      if (c.on && v >= c.min * 60 + this.due[k]) { this.asking = k; return k; }
     }
     return null;
   }
   answer(ms, kind, done) {
     if (this.asking === kind) this.asking = null;
     const v = kind === 'stand' ? 'sat' : 'dry';
-    if (done && kind === 'stand' && this.both) { this.both = false; this.answer(ms, 'water', true); }
     if (done) { this[v] = 0; this.due[kind] = 0; this.day(ms)[kind]++; }
     else this.due[kind] = Math.max(0, this[v] - this.settings[kind].min * 60) + SNOOZE;
   }
