@@ -22,7 +22,11 @@ function migrate() {
   fs.writeFileSync(saveFile(), JSON.stringify({...s, name: s.name || '瞧瞧'}));
 }
 const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; if (!(state.sound in VOLUME)) state.sound = '正常'; if (!(state.toy in TOYS)) state.toy = '自动'; };
-const save = () => { const b = win.getBounds(); Object.assign(state, {x: b.x, y: b.y}); fs.writeFileSync(saveFile(), JSON.stringify(state)); };
+// The window is a little wider than the pet, so that it has room to lie down. Everything on screen is placed by the pet itself.
+const pad = w => Math.round(w / 6);
+const widen = b => ({...b, x: b.x - pad(b.width), width: b.width + 2 * pad(b.width)});
+const petBounds = () => { const b = win.getBounds(), w = SIZES[state.size]; return {...b, x: b.x + Math.round((b.width - w) / 2), width: w}; };
+const save = () => { const b = petBounds(); Object.assign(state, {x: b.x, y: b.y}); fs.writeFileSync(saveFile(), JSON.stringify(state)); };
 
 // Keep the whole cat on whichever display the given bounds are nearest to.
 function clamp(b) {
@@ -31,9 +35,9 @@ function clamp(b) {
 }
 function setSize(name) {
   drag = null; // a drag left open by the menu must not restore the old size
-  const o = win.getBounds(), w = SIZES[name], h = w * 1.25;
+  const o = petBounds(), w = SIZES[name], h = w * 1.25;
   state.size = name;
-  win.setBounds(clamp({x: o.x + (o.width - w) / 2, y: o.y + o.height - h, width: w, height: h})); // feet stay put
+  win.setBounds(widen(clamp({x: o.x + (o.width - w) / 2, y: o.y + o.height - h, width: w, height: h}))); // feet stay put
   save();
 }
 
@@ -86,7 +90,7 @@ const BW = 250, BH = 128;
 let bubbleKind = null;
 function placeBubble() {
   if (!bubble || !bubbleKind) return;
-  const c = win.getBounds(), a = screen.getDisplayMatching(c).workArea;
+  const c = petBounds(), a = screen.getDisplayMatching(c).workArea;
   let x = c.x + c.width * .42 - BW / 2, y = c.y + c.height * .1 - BH, side = 'below'; // tail points down at the head
   if (y < a.y) { y = c.y + c.height * .2; const left = c.x - BW >= a.x; x = left ? c.x - BW + 10 : c.x + c.width - 10; side = left ? 'right' : 'left'; }
   x = Math.min(Math.max(x, a.x + 4), a.x + a.width - BW - 4);
@@ -125,6 +129,7 @@ const menu = () => Menu.buildFromTemplate([
   {label: '招手', click: () => play('wave', 'meow')},
   {label: '舔爪子', click: () => play('lick')},
   ...(has('drink') ? [{label: '喝水', click: () => play('drink')}] : []),
+  ...(has('ball') ? [{label: '躺着玩球', click: () => play('ball')}] : []),
   ...(has('doze') ? [{label: '睡一会儿', click: () => nap(true)}] : []),
   {type: 'separator'},
   {label: '大小', submenu: Object.keys(SIZES).map(n => ({label: n, type: 'radio', checked: state.size === n, click: () => setSize(n)}))},
@@ -138,7 +143,7 @@ function create() {
   load();
   const a = screen.getPrimaryDisplay().workArea, w = SIZES[state.size], h = w * 1.25;
   const b = clamp({x: state.x ?? a.x + a.width - w - 40, y: state.y ?? a.y + a.height - h, width: w, height: h});
-  win = new BrowserWindow({...b, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
+  win = new BrowserWindow({...widen(b), transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
     fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), sandbox: false, spellcheck: false, autoplayPolicy: 'no-user-gesture-required'}});
   win.webContents.once('did-finish-load', () => { win.webContents.send('volume', VOLUME[state.sound]); win.webContents.send('toy', TOYS[state.toy]); });
   if (mac) win.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
@@ -156,7 +161,7 @@ ipcMain.on('hit', (e, on) => { if (mac) win.setIgnoreMouseEvents(!on, {forward: 
 ipcMain.on('woke', () => { napping = false; });
 ipcMain.on('drag-start', () => { const c = screen.getCursorScreenPoint(), b = win.getBounds(); drag = {dx: c.x - b.x, dy: c.y - b.y}; });
 ipcMain.on('drag-move', () => { if (!drag) return; const c = screen.getCursorScreenPoint(); win.setPosition(c.x - drag.dx, c.y - drag.dy); });
-ipcMain.on('drag-end', () => { if (!drag) return; drag = null; win.setBounds(clamp(win.getBounds())); save(); });
+ipcMain.on('drag-end', () => { if (!drag) return; drag = null; win.setBounds(widen(clamp(petBounds()))); save(); });
 ipcMain.on('timer', (e, what) => what === 'end' ? end() : tracker.tag ? hold(!tracker.held) : start(nextTag()));
 ipcMain.on('menu', () => { drag = null; menu().popup({window: win}); });
 ipcMain.on('answer', (e, yes) => {
@@ -191,7 +196,7 @@ else app.whenReady().then(() => {
   tick(); setInterval(saveLog, 60000); refresh();
   powerMonitor.on('lock-screen', rest(true)); powerMonitor.on('suspend', rest(true));
   powerMonitor.on('unlock-screen', rest(false)); powerMonitor.on('resume', rest(false));
-  screen.on('display-removed', () => win.setBounds(clamp(win.getBounds())));
+  screen.on('display-removed', () => win.setBounds(widen(clamp(petBounds()))));
 });
 app.on('before-quit', () => { if (!tracker) return; saveLog(); state.quitAt = Date.now(); if (win && !win.isDestroyed()) save(); });
 app.on('window-all-closed', () => app.quit());

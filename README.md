@@ -43,6 +43,8 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 </tr>
 </table>
 
+<p align="center"><img src="docs/ball.gif" width="420" alt="The pet lies on its back and plays with a pink ball of yarn"><br><b>Belly up, ball time!</b><br>Between sessions it flops onto its back and juggles a ball of yarn.</p>
+
 🐾 **Always a little alive.** A flick of the tail, a slow blink, a tilt of the head.<br>
 🎀 **Carry it anywhere.** It purrs in your arms and remembers its favourite spot.<br>
 🏷️ **Give it a name.** It's yours, after all.<br>
