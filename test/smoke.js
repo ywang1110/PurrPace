@@ -23,7 +23,7 @@ function shot(name) {
 (async () => {
   await until('the pet is drawn', () => evaluate('pet.html', 'rest.naturalWidth > 0'));
   await until('all clips are there', () => evaluate('pet.html', 'Object.keys(clips).length === 16 && Object.values(clips).every(v => v.videoWidth > 0 && !v.error)'));
-  await until('all sounds decode', () => evaluate('pet.html', 'Object.keys(sounds).length === 8'));
+  await until('all sounds decode', () => evaluate('pet.html', 'Object.keys(sounds).length === 9'));
   await until('it waves', () => evaluate('pet.html', 'if (still()) play("wave"); now === clips.wave && now.currentTime > .3 && now.style.visibility === "visible"'));
   shot('wave');
   await until('the first bubble', () => evaluate('bubble.html', 'document.getElementById("s").textContent.length > 0'));
