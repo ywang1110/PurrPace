@@ -28,7 +28,7 @@ const beads = Array.from({length: N}, (_, i) => {
   for (const [c, r] of [['hole', 1.4], ['pearl', 2.8]]) { const e = g.appendChild(document.createElementNS(NS, 'circle')); e.setAttribute('class', c); e.setAttribute('r', r); e.setAttribute('cx', 42 + 36.5 * Math.sin(a)); e.setAttribute('cy', 42 - 36.5 * Math.cos(a)); }
   g.lastChild.setAttribute('fill', 'url(#p)'); return g;
 });
-$('stop').title = pet.t('end');
+const name = () => { $('stop').title = pet.t('end'); }; name(); pet.onLang(name);
 pet.on('clock', m => {
   document.documentElement.classList.toggle('glass', !!m.glass); document.body.classList.toggle('held', m.held);
   $('time').textContent = m.time; $('time').classList.toggle('long', m.time.length > 5);

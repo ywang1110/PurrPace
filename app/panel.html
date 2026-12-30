@@ -5,7 +5,7 @@
 :root{--ink:#3f3549;--soft:#7a6d86;--line:#e8dff0;--fill:#8a6aa8;--pale:#efe8f5;--bg:#fbf8fd;--card:#fff}
 @media(prefers-color-scheme:dark){:root{--ink:#f0eaf5;--soft:#b3a6c0;--line:#43394d;--fill:#b596d2;--pale:#382f42;--bg:#241e2a;--card:#2d2634}}
 *{box-sizing:border-box}body{margin:0;padding:20px 20px 26px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,var(--font),sans-serif;user-select:none}
-#pet{font-weight:600;font-size:16px;color:var(--fill);background:none;border:1px solid transparent;border-radius:9px;padding:3px 8px;margin:-6px 0 6px -9px;width:220px}#pet:hover,#pet:focus{border-color:var(--line);background:var(--card)}
+#pet{font-weight:600;font-size:16px;color:var(--fill);background:none;border:1px solid transparent;border-radius:9px;padding:3px 8px;margin:0 0 0 -9px;flex:1;min-width:0}.top{display:flex;align-items:center;gap:10px;margin:-6px 0 6px}#world{display:flex;align-items:center;gap:5px;color:var(--fill);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:3px 4px 3px 8px;flex:none}#world svg{width:15px;fill:none;stroke:currentColor;stroke-width:1.7}#lang{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:0;outline:0;max-width:125px;cursor:pointer}#world:focus-within{outline:2px solid var(--fill);outline-offset:1px}#pet:hover,#pet:focus{border-color:var(--line);background:var(--card)}
 h1{font-size:30px;line-height:1.2;margin:0;font-weight:700;font-variant-numeric:tabular-nums}h2{font-size:14px;margin:24px 0 8px}
 .soft{color:var(--soft);font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:7px}
 button,input{font:inherit;color:inherit}button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 11px;cursor:pointer}
@@ -19,7 +19,7 @@ form{display:flex;gap:7px;margin-top:9px}form input{flex:1;min-width:0}input[typ
 .week .c{height:74px;display:flex;align-items:flex-end}.week .c b{width:100%;border-radius:4px 4px 0 0;background:var(--fill);min-height:2px}.week .z b{background:var(--line)}
 .row{display:flex;align-items:center;gap:8px;padding:7px 0}.row .num{margin-left:auto}.row input[type=number]{width:62px}input[type=checkbox]{accent-color:var(--fill);width:16px;height:16px;margin:0}
 </style>
-<input id="pet" maxlength="20" data-placeholder="namePlaceholder" data-label="nameLabel"><h1 id="sum"></h1><div class="soft" id="sub"></div>
+<div class="top"><input id="pet" maxlength="20" data-placeholder="namePlaceholder" data-label="nameLabel"><label id="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><select id="lang" data-label="language"></select></label></div><h1 id="sum"></h1><div class="soft" id="sub"></div>
 <div id="tags"><div class="head"><h2 data-t="doing"></h2><button class="link" id="ed"></button></div><div class="chips" id="chips"></div>
 <div class="two"><button id="hold"></button><button id="go"></button></div>
 <form id="add"><input type="text" id="name" maxlength="40" data-placeholder="newTag" data-label="newTagLabel"><button data-t="add"></button></form></div>

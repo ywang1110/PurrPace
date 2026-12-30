@@ -21,10 +21,14 @@ function draw() {
   const rows = Object.entries(today.tags).filter(r => r[1] >= 60).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
   $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', pet.t('empty', data.name))]));
   const wm = Math.max(1, ...week.map(d => d.tagged));
-  $('week').replaceChildren(...week.map((d, i) => { const c = el('div', d.tagged < 60 ? 'z' : ''), h = el('div', 'c'), b = el('b'); b.style.height = d.tagged / wm * 100 + '%'; h.append(b); c.title = dur(d.tagged); const t = new Date(d.day + 'T12:00'); c.append(el('div', 'num', d.tagged < 60 ? '–' : (d.tagged / 3600).toLocaleString(pet.lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}) + 'h'), h, el('div', 'soft', i === 6 ? pet.t('today') : t.toLocaleDateString(pet.lang, {weekday: 'short'}))); return c; }));
+  $('week').replaceChildren(...week.map((d, i) => { const c = el('div', d.tagged < 60 ? 'z' : ''), h = el('div', 'c'), b = el('b'); b.style.height = d.tagged / wm * 100 + '%'; h.append(b); c.title = dur(d.tagged); const t = new Date(d.day + 'T12:00'); c.append(el('div', 'num', d.tagged < 60 ? '–' : (d.tagged / 3600).toLocaleString(pet.lang(), {minimumFractionDigits: 1, maximumFractionDigits: 1}) + 'h'), h, el('div', 'soft', i === 6 ? pet.t('today') : t.toLocaleDateString(pet.lang(), {weekday: 'short'}))); return c; }));
   for (const k of ['stand', 'water']) { $(k).checked = settings[k].on; if (document.activeElement !== $(k + 'm')) $(k + 'm').value = settings[k].min; }
   $('sc').textContent = pet.t('times', today.stand); $('wc').textContent = pet.t('times', today.water); $('login').checked = data.login;
+  if (document.activeElement !== $('lang')) $('lang').value = data.lang;
 }
+const languages = () => { $('lang').replaceChildren(...Object.entries({auto: pet.t('langAuto'), ...pet.languages}).map(([v, n]) => { const o = el('option', '', n); o.value = v; return o; })); if (data) $('lang').value = data.lang; };
+languages(); pet.onLang(() => { sig = ''; languages(); if (data) draw(); });
+$('lang').onchange = () => { edit('lang', $('lang').value); $('lang').blur(); };
 pet.on('data', d => { data = d; draw(); });
 $('ed').onclick = () => { editing = !editing; draw(); };
 $('add').onsubmit = e => { e.preventDefault(); if ($('name').value.trim()) edit('addTag', $('name').value); $('name').value = ''; };

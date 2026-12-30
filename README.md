@@ -88,7 +88,7 @@ No account, no cloud, no tracking. Everything stays on your computer.
 
 A moment later, your new companion is sitting in the corner of your screen, waiting for a name. Right-click it for everything else, or use 🐱 in the Mac menu bar or its icon in the Windows taskbar.
 
-🌍 PurrPace follows your system language: English, 中文, 日本語 or Français.
+🌍 PurrPace follows your system language, or pick one yourself: English, 中文, 日本語 or Français.
 
 If your day feels a little softer now, leave a ⭐ and share PurrPace with a friend who works too hard.
 

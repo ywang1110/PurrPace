@@ -8,7 +8,7 @@ const mac = process.platform === 'darwin', windows = process.platform === 'win32
 const VOLUME = {正常: .5, 轻一点: .2, 关: 0};
 const SIZES = {小: 160, 中: 240, 大: 340};
 const saveFile = () => path.join(app.getPath('userData'), 'state.json');
-let ended = null, win, tray, bubble, dial, panel, tracker, drag = null, locked = false, napping = false, away = false, state = {size: '中', sound: '正常', toy: '自动', name: ''};
+let ended = null, win, tray, bubble, dial, panel, tracker, drag = null, locked = false, napping = false, away = false, state = {size: '中', sound: '正常', toy: '自动', name: '', lang: 'auto'};
 
 const TOYS = {自动: 'auto', 逗猫棒: 'wand', 梳子: 'comb', 普通鼠标: 'none'};
 const nextTag = () => tracker.settings.tags.includes(state.lastTag) ? state.lastTag : tracker.settings.tags[0]; // what "start" will record
@@ -22,7 +22,7 @@ function migrate() {
   let s = {}; try { s = JSON.parse(fs.readFileSync(saveFile(), 'utf8')); } catch {}
   fs.writeFileSync(saveFile(), JSON.stringify({...s, name: s.name || '瞧瞧'}));
 }
-const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; if (!(state.sound in VOLUME)) state.sound = '正常'; if (!(state.toy in TOYS)) state.toy = '自动'; };
+const load = () => { try { Object.assign(state, JSON.parse(fs.readFileSync(saveFile(), 'utf8'))); } catch {} if (!SIZES[state.size]) state.size = '中'; if (!(state.sound in VOLUME)) state.sound = '正常'; if (!(state.toy in TOYS)) state.toy = '自动'; if (!(state.lang in i18n.NAMES)) state.lang = 'auto'; };
 // The window is a little wider than the pet, so that it has room to lie down. Everything on screen is placed by the pet itself.
 const pad = w => Math.round(w / 6);
 const widen = b => ({...b, x: b.x - pad(b.width), width: b.width + 2 * pad(b.width)});
@@ -61,7 +61,7 @@ function refresh() {
   if (tray) { if (mac) tray.setTitle(s.seg ? `${stopped && stopped + '  '}${s.held ? '⏸︎' : s.running ? '🐱' : '💤'} ${clock(s.seg.sec)}` : `🐱 ${stopped}`.trim(), {fontType: 'monospacedDigit'}); tray.setToolTip(`${state.name || 'PurrPace'}${t('colon')}${s.tag ? t(s.held ? 'pausedTag' : 'recording', s.tag) : t('idle')}${!mac && s.seg ? ' ' + clock(s.seg.sec) : ''}`); } // only the Mac menu bar has room for text
   if (win && !win.isDestroyed()) win.webContents.send('timer', {on: !!s.seg, held: s.held});
   if (dialShown) drawDial(s);
-  if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, next: nextTag(), name: state.name, login: app.getLoginItemSettings().openAtLogin});
+  if (panel && !panel.isDestroyed()) panel.webContents.send('data', {...s, next: nextTag(), name: state.name, lang: state.lang, login: app.getLoginItemSettings().openAtLogin});
 }
 // Time is recorded only between start and end. start() also switches from one tag to another.
 function start(name) { if (!name) return openPanel(); tracker.setTag(name, Date.now()); state.tag = tracker.tag; if (state.tag) state.lastTag = state.tag; ended = null; save(); saveLog(); hideBubble(); refresh(); }
@@ -88,7 +88,7 @@ const SAY = {
   ended: () => ({text: t('sayEnded', ended), yes: t('endedYes'), no: t('no')}),
   hello: () => ({text: t('sayHello'), yes: t('helloYes'), no: t('no')}),
 };
-let BW = 250, BH = 128; // more for the languages that need longer sentences
+let BW = 250, BH = 128;
 let bubbleKind = null;
 let bubbleSide = null;
 function placeBubble() {
@@ -160,6 +160,18 @@ function openPanel(focus) {
 const play = (name, sound) => win.webContents.send('play', {name, sound});
 const nap = on => { napping = on; win.webContents.send('nap', on); };
 function setSound(name) { state.sound = name; win.webContents.send('volume', VOLUME[name]); save(); }
+// The user's choice, or the language of the system. --lang=fr stands in for the system.
+function pickLang() {
+  lang = state.lang !== 'auto' ? state.lang : i18n.choose([app.commandLine.getSwitchValue('lang'), ...app.getPreferredSystemLanguages()].filter(Boolean));
+  [BW, BH] = lang === 'zh' ? [250, 128] : [290, 150]; // the other languages need longer sentences
+}
+function setLang(v) {
+  const untouched = !tracker.tag && !Object.values(tracker.days).some(d => Object.keys(d.tags).length) && String(tracker.settings.tags) === String(t('tags'));
+  state.lang = v in i18n.NAMES ? v : 'auto'; pickLang(); save();
+  if (untouched) { tracker.settings.tags = [...t('tags')]; saveLog(); } // the tags it came with, never used
+  for (const w of [win, bubble, dial, panel]) if (w && !w.isDestroyed()) w.webContents.send('lang', lang);
+  refresh(); if (bubbleKind) showBubble(bubbleKind);
+}
 function past() { // today's finished stretches, newest first
   const log = tracker.summary(Date.now()).log.slice(-8).reverse(); if (!log.length) return [];
   return [{type: 'separator'}, {label: t('stopped'), enabled: false}, ...log.map(s => ({label: `■ ${clock(s.sec)}  ${s.tag}  ${hm(s.start)}–${hm(s.end)}`, click: () => openPanel()})), {type: 'separator'}];
@@ -178,6 +190,7 @@ const menu = () => Menu.buildFromTemplate([
   ...(has('ball') ? [{label: t('ball'), click: () => play('ball')}] : []),
   ...(has('doze') ? [{label: t('nap'), click: () => nap(true)}] : []),
   {type: 'separator'},
+  {label: t('language'), submenu: Object.entries({auto: t('langAuto'), ...i18n.NAMES}).map(([v, label]) => ({label, type: 'radio', checked: state.lang === v, click: () => setLang(v)}))},
   {label: t('size'), submenu: Object.keys(SIZES).map(n => ({label: named(n), type: 'radio', checked: state.size === n, click: () => setSize(n)}))},
   {label: t('toy'), submenu: Object.keys(TOYS).map(n => ({label: named(n), type: 'radio', checked: state.toy === n, click: () => { state.toy = n; save(); win.webContents.send('toy', TOYS[n]); }}))},
   {label: t('sound'), submenu: Object.keys(VOLUME).map(n => ({label: named(n), type: 'radio', checked: state.sound === n, click: () => setSound(n)}))},
@@ -186,7 +199,6 @@ const menu = () => Menu.buildFromTemplate([
 ]);
 
 function create() {
-  load();
   const a = screen.getPrimaryDisplay().workArea, w = SIZES[state.size], h = w * 1.25;
   const b = clamp({x: state.x ?? a.x + a.width - w - 40, y: state.y ?? a.y + a.height - h, width: w, height: h});
   win = new BrowserWindow({...widen(b), transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
@@ -227,6 +239,7 @@ const EDIT = {
   removeTag: v => { tracker.removeTag(v); state.tag = tracker.tag; save(); },
   reminder: v => { tracker.setReminder(v.kind, v.on, v.min); if (tracker.asking === v.kind && !v.on) { tracker.asking = null; hideBubble(v.kind); } },
   drink: () => { tracker.answer(Date.now(), 'water', true); hideBubble('water'); },
+  lang: v => setLang(v),
   login: v => app.setLoginItemSettings({openAtLogin: !!v}),
 };
 ipcMain.on('edit', (e, {what, value}) => { if (!Object.hasOwn(EDIT, what)) return; EDIT[what](value); saveLog(); refresh(); });
@@ -236,9 +249,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
   if (mac) app.dock.hide();
   session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
-  lang = i18n.choose([app.commandLine.getSwitchValue('lang'), ...app.getPreferredSystemLanguages()].filter(Boolean)); // --lang=fr tries one out
-  if (lang !== 'zh') { BW = 290; BH = 150; }
-  migrate(); loadLog();
+  migrate(); load(); pickLang(); loadLog();
   create();
   tracker.resume(state.tag && Date.now() - (state.quitAt || 0) < 300000); // a quick restart carries on
   state.lastTag = tracker.tag || state.lastTag;

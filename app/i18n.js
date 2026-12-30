@@ -8,7 +8,7 @@ const TEXT = {
     start: n => `开始 ${n}`, end: '结束', endTag: n => `结束 ${n}`, pause: '暂停', resume: '继续', switchTo: '换成', startOther: '开始别的',
     recording: n => `正在记录 ${n}`, pausedTag: n => `已暂停 ${n}`, idle: '没有在计时', stopped: '今天停掉的', colon: '：',
     openPanel: '今天的时间和设置…', rename: '改名字…', giveName: '起名字…', wave: '招手', lick: '舔爪子', drink: '喝水', ball: '躺着玩球', nap: '睡一会儿',
-    size: '大小', toy: '鼠标变成', sound: '声音', quit: n => `让${n || '它'}休息（退出）`,
+    language: '语言 Language', langAuto: '跟随系统', size: '大小', toy: '鼠标变成', sound: '声音', quit: n => `让${n || '它'}休息（退出）`,
     sayName: '你好呀！给我起个名字吧', nameYes: '起名字', later: '以后再说',
     sayStand: (min, seg) => `${seg ? '这一段已经' : '已经连续用电脑'} ${min} 分钟啦，站起来陪我伸个懒腰吧`, standYes: '站起来了', snooze: '10 分钟后',
     sayWater: '该喝水啦，喝一口再继续', waterYes: '喝了',
@@ -28,7 +28,7 @@ const TEXT = {
     start: n => `Start ${n}`, end: 'End', endTag: n => `End ${n}`, pause: 'Pause', resume: 'Resume', switchTo: 'Switch to', startOther: 'Start something else',
     recording: n => `Recording ${n}`, pausedTag: n => `Paused: ${n}`, idle: 'Not recording', stopped: 'Finished today', colon: ': ',
     openPanel: "Today's time and settings…", rename: 'Rename…', giveName: 'Give it a name…', wave: 'Wave', lick: 'Lick a paw', drink: 'Drink water', ball: 'Play with the ball', nap: 'Take a nap',
-    size: 'Size', toy: 'Pointer turns into', sound: 'Sound', quit: n => `Let ${n || 'it'} rest (quit)`,
+    language: 'Language', langAuto: 'Same as system', size: 'Size', toy: 'Pointer turns into', sound: 'Sound', quit: n => `Let ${n || 'it'} rest (quit)`,
     sayName: 'Hi there! Will you give me a name?', nameYes: 'Name me', later: 'Later',
     sayStand: (min, seg) => seg ? `${min} minutes into this stretch. Stand up and stretch with me?` : `You've been at the computer for ${min} minutes. Stand up and stretch with me?`, standYes: "I'm up", snooze: 'In 10 min',
     sayWater: 'Time for some water. Take a sip, then carry on', waterYes: 'Done',
@@ -48,7 +48,7 @@ const TEXT = {
     start: n => `${n} を開始`, end: '終了', endTag: n => `${n} を終了`, pause: '一時停止', resume: '再開', switchTo: '切り替える', startOther: 'ほかのことを始める',
     recording: n => `${n} を記録中`, pausedTag: n => `${n} を一時停止中`, idle: '記録していません', stopped: '今日終えた分', colon: '：',
     openPanel: '今日の時間と設定…', rename: '名前を変える…', giveName: '名前をつける…', wave: '手をふる', lick: '毛づくろい', drink: '水を飲む', ball: 'ボールで遊ぶ', nap: 'ひと眠りする',
-    size: '大きさ', toy: 'ポインタの形', sound: '音', quit: n => `${n || 'この子'}を休ませる（終了）`,
+    language: '言語 Language', langAuto: 'システムに合わせる', size: '大きさ', toy: 'ポインタの形', sound: '音', quit: n => `${n || 'この子'}を休ませる（終了）`,
     sayName: 'こんにちは！名前をつけてくれる？', nameYes: '名前をつける', later: 'あとで',
     sayStand: (min, seg) => `${seg ? 'はじめてから' : 'パソコンを使って'} ${min} 分たったよ。立って、いっしょに伸びをしよう`, standYes: '立ったよ', snooze: '10分後に',
     sayWater: 'お水の時間だよ。ひと口飲んでから続けよう', waterYes: '飲んだよ',
@@ -68,7 +68,7 @@ const TEXT = {
     start: n => `Démarrer ${n}`, end: 'Terminer', endTag: n => `Terminer ${n}`, pause: 'Pause', resume: 'Reprendre', switchTo: 'Passer à', startOther: 'Démarrer autre chose',
     recording: n => `En cours : ${n}`, pausedTag: n => `En pause : ${n}`, idle: 'Aucun chrono en cours', stopped: 'Terminé aujourd’hui', colon: ' : ',
     openPanel: 'Temps du jour et réglages…', rename: 'Changer de nom…', giveName: 'Lui donner un nom…', wave: 'Faire coucou', lick: 'Se lécher la patte', drink: 'Boire de l’eau', ball: 'Jouer à la balle', nap: 'Faire une sieste',
-    size: 'Taille', toy: 'Le pointeur devient', sound: 'Son', quit: n => `Laisser ${n || 'votre compagnon'} se reposer (quitter)`,
+    language: 'Langue (Language)', langAuto: 'Langue du système', size: 'Taille', toy: 'Le pointeur devient', sound: 'Son', quit: n => `Laisser ${n || 'votre compagnon'} se reposer (quitter)`,
     sayName: 'Coucou ! Tu me donnes un nom ?', nameYes: 'Me nommer', later: 'Plus tard',
     sayStand: (min, seg) => seg ? `Déjà ${min} minutes ! On se lève et on s’étire ensemble ?` : `${min} minutes devant l’ordinateur ! On se lève et on s’étire ensemble ?`, standYes: 'C’est fait', snooze: 'Dans 10 min',
     sayWater: 'C’est l’heure de boire. Une gorgée, et on continue', waterYes: 'C’est bu',
@@ -83,7 +83,8 @@ const TEXT = {
     about: 'Le temps compte uniquement entre Démarrer et Terminer. En cas d’oubli, la session se termine après 5 minutes sans souris ni clavier, et ces 5 minutes ne sont pas comptées. Une pause dure jusqu’à ce que vous appuyiez sur Reprendre. Sans chrono en cours, les rappels suivent le temps passé devant l’ordinateur. Vos données restent sur cet ordinateur.',
   },
 };
+const NAMES = {zh: '中文', en: 'English', ja: '日本語', fr: 'Français'}; // each in its own language, so that it can be found from any other
 // The first of the user's system languages that the app speaks, or English.
 const choose = languages => languages.map(l => l.toLowerCase().split(/[-_]/)[0]).find(l => Object.hasOwn(TEXT, l)) || 'en';
 const say = (lang, key, ...args) => { const v = TEXT[lang][key]; return typeof v === 'function' ? v(...args) : v; };
-module.exports = {TEXT, choose, say};
+module.exports = {TEXT, NAMES, choose, say};
