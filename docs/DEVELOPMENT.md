@@ -12,7 +12,7 @@ npm test      # time tracking, reminder rules and languages
 | `app/tracker.js` | Time and reminder rules, independent of Electron |
 | `app/pet.*`, `app/bubble.html`, `app/panel.*` | The pet and its sounds, the speech bubble, the panel |
 | `app/clock.html` | The glass clock beside the pet. A full round of 25 pearls is the time until the stand reminder |
-| `app/glass/` | The Mac's own glass material for that clock: the prebuilt files of [electron-liquid-glass](https://github.com/meridius-labs/electron-liquid-glass) 1.1.1 (MIT), unchanged. Liquid Glass from macOS 26, a blur before that; Windows gets a nearly solid face |
+| `glass/`, `app/glass.node` | The Mac's own glass behind that clock, and the file `glass/build.sh` makes from it: Liquid Glass from macOS 26, a blur before that. Windows gets a nearly solid face |
 | `app/i18n.js` | Every text, in Chinese, English, Japanese and French. Add a block to add a language |
 | `render/` | The Blender (Cycles) scene, written in Python, that renders the clips |
 

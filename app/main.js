@@ -107,12 +107,12 @@ function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wav
 
 // ---- clock ----
 // A round glass clock beside the pet, there while the pointer is on the pet or on the clock itself.
-const DIAL = 168, GAP = 12, LINGER = 900; // LINGER: ms to get from the pet to the clock
-let dialShown = false, onPet = false, dialSeen = 0, glass = false, fading;
+const DIAL = 84, GAP = 8, LINGER = 900; // LINGER: ms to get from the pet to the clock
+let dialShown = false, onPet = false, dialSeen = 0, glass = 0, fading;
 const inside = (p, b, m = 0) => p.x >= b.x - m && p.x < b.x + b.width + m && p.y >= b.y - m && p.y < b.y + b.height + m;
-function frost() { // the system's own glass: Liquid Glass from macOS 26 on, a plain blur before. Without it the page draws a nearly solid face
+function frost() { // the system's own glass: Liquid Glass from macOS 26 on, a blur before. Without it the page draws a nearly solid face
   if (!mac) return;
-  try { const m = {exports: {}}; process.dlopen(m, path.join(__dirname, 'glass', process.arch + '.node').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)); glass = new m.exports.LiquidGlassNative().addView(dial.getNativeWindowHandle(), {cornerRadius: DIAL / 2}) >= 0; }
+  try { const m = {exports: {}}; process.dlopen(m, path.join(__dirname, 'glass.node').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)); glass = m.exports.add(dial.getNativeWindowHandle(), DIAL / 2); }
   catch (e) { console.error('no glass:', e.message); }
 }
 function drawDial(s = tracker.summary(Date.now())) {
