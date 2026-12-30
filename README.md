@@ -54,7 +54,7 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 
 <img src="docs/panel.png" width="720" alt="The Today panel with time per tag and the last seven days">
 
-Press **Start**, and the time ticks away in your menu bar, second by second. Phone call? Press **Pause**, and nothing you do on your computer counts until you press **Resume**. Done? Press **End**. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. Every start counts from zero, so you see how long this stretch has been. The ones before it stay in the menu bar, and the totals wait in your day's overview. No rigid 25-minute rounds.
+Press **Start**, and the time ticks away second by second. Phone call? Press **Pause**, and nothing you do on your computer counts until you press **Resume**. Done? Press **End**. Forgot to press it? After 5 minutes without a key or a mouse move it ends by itself, and those minutes are left out. Every start counts from zero, so you see how long this stretch has been. The ones before it stay in the menu, and the totals wait in your day's overview. No rigid 25-minute rounds.
 
 And while you focus, your pet puts on its glasses, opens a book and reads beside you.
 
@@ -72,17 +72,23 @@ You choose how often it asks.
 
 ## Your time stays yours
 
-No account, no cloud, no tracking. Everything stays on your Mac.
+No account, no cloud, no tracking. Everything stays on your computer.
 
 ## Bring one home
 
-Open Terminal on your Mac and paste:
+| Your computer | Download |
+| --- | --- |
+| Mac with Apple silicon (M1 or later) | [**PurrPace for Apple silicon**](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Apple-Silicon.dmg) |
+| Mac with an Intel chip | [**PurrPace for Intel**](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Intel.dmg) |
+| Windows 10 or 11 | [**PurrPace for Windows**](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Windows-Setup.exe) |
 
-```bash
-git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/PurrPace.app
-```
+**Mac:** open the file and drag PurrPace into Applications. The first time, macOS asks you to confirm: open PurrPace once, then go to System Settings → Privacy & Security and choose **Open Anyway**.
 
-A few moments later, your new companion is sitting in the corner of your screen, waiting for a name. Right-click, or click 🐱 in the menu bar, for everything else. The menus are in Chinese.
+**Windows:** open the file. If Windows shows a blue notice, choose **More info → Run anyway**.
+
+A moment later, your new companion is sitting in the corner of your screen, waiting for a name. Right-click it for everything else, or use 🐱 in the Mac menu bar or its icon in the Windows taskbar.
+
+🌍 PurrPace follows your system language: English, 中文, 日本語 or Français.
 
 If your day feels a little softer now, leave a ⭐ and share PurrPace with a friend who works too hard.
 

@@ -1,5 +1,5 @@
 // Starts a packaged PurrPace and checks that the pet really runs: node test/smoke.js path/to/executable [screenshot folder]
-// On Windows it also moves the real mouse, to check that the pet reacts and that empty pixels let clicks through.
+// On Windows it also moves the real mouse (as input events, because setting the position alone does not reach a click-through window), to check that the pet reacts and that empty pixels let clicks through.
 const {spawn, execFileSync} = require('child_process'), assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
 const [exe, shots = 'shots', ...flags] = process.argv.slice(2), wait = ms => new Promise(r => setTimeout(r, ms));
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'purrpace-')), port = 9333;
@@ -12,7 +12,7 @@ const evaluate = async (page, expression) => {
   ws.close(); assert(!m.result.exceptionDetails, JSON.stringify(m.result.exceptionDetails)); return m.result.result.value;
 };
 const until = async (what, f, s = 30) => { let e; for (let i = 0; i < s * 4; i++) { try { if (await f()) return console.log('ok  ', what); } catch (x) { e = x; } await wait(250); } throw new Error(`${what} ${e || ''}`); };
-const ps = code => execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; Add-Type 'using System.Runtime.InteropServices; public class M { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, int e); }'; ${code}`]);
+const ps = code => execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; Add-Type 'using System.Runtime.InteropServices; public class M { [DllImport("user32.dll")] static extern int GetSystemMetrics(int n); public static void To(int x, int y) { mouse_event(0x8001, (uint)((x * 65536 + 32768) / GetSystemMetrics(0)), (uint)((y * 65536 + 32768) / GetSystemMetrics(1)), 0, 0); } [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, int e); }'; ${code}`]);
 function shot(name) {
   const f = path.resolve(shots, name + '.png');
   try {
@@ -29,7 +29,7 @@ function shot(name) {
   await until('the first bubble', () => evaluate('bubble.html', 'document.getElementById("s").textContent.length > 0'));
   shot('bubble');
   if (process.platform === 'win32') {
-    const p = await evaluate('pet.html', '({x: screenX, y: screenY, w: innerWidth, h: innerHeight, k: devicePixelRatio})'), at = (u, v) => `[void][M]::SetCursorPos(${Math.round((p.x + p.w * u) * p.k)},${Math.round((p.y + p.h * v) * p.k)}); Start-Sleep -m 150;`;
+    const p = await evaluate('pet.html', '({x: screenX, y: screenY, w: innerWidth, h: innerHeight, k: devicePixelRatio})'), at = (u, v) => `[M]::To(${Math.round((p.x + p.w * u) * p.k)},${Math.round((p.y + p.h * v) * p.k)}); Start-Sleep -m 150;`; console.log(p);
     ps(at(.03, .05) + at(.5, .6) + at(.51, .61)); await until('it notices the mouse', () => evaluate('pet.html', 'hit === true'), 5); shot('comb');
     ps(at(.5, .6) + at(.03, .05) + at(.04, .06)); await until('clicks pass through empty pixels', () => evaluate('pet.html', 'hit === false'), 5);
     await until('it sits still', () => evaluate('pet.html', 'still()'));
@@ -38,7 +38,7 @@ function shot(name) {
     await until('it can be carried and keeps its size', async () => { const q = await evaluate('pet.html', '({x: screenX, w: innerWidth, h: innerHeight})'); return q.x < p.x - 20 && q.w === p.w && q.h === p.h; }, 5);
     const q = await evaluate('pet.html', '({x: screenX, y: screenY})'); p.x = q.x; p.y = q.y;
     ps(at(.5, .6) + '[M]::mouse_event(8,0,0,0,0); [M]::mouse_event(16,0,0,0,0); Start-Sleep -m 900;'); shot('menu');
-    ps('[void][M]::SetCursorPos(60,300); [M]::mouse_event(2,0,0,0,0); [M]::mouse_event(4,0,0,0,0); Start-Sleep -m 700;'); shot('menu-closed');
+    ps('[M]::To(60,300); [M]::mouse_event(2,0,0,0,0); [M]::mouse_event(4,0,0,0,0); Start-Sleep -m 700;'); shot('menu-closed');
   }
   await evaluate('pet.html', 'pet.send("timer", "go")');
   await until('the timer runs', () => evaluate('pet.html', 'quiet && document.getElementById("go").textContent.includes(pet.t("pause"))'));

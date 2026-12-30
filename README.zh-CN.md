@@ -54,7 +54,7 @@
 
 <img src="docs/panel.png" width="720" alt="“今天”面板，显示各标签时间和最近 7 天">
 
-点**开始**，时间就在菜单栏里一秒一秒往前走。要接个电话？点**暂停**，之后在电脑上做什么都不算进去，点**继续**再接着走。做完了就点**结束**。忘了点也没关系，5 分钟没有动鼠标和键盘，它会自动结束，那几分钟也不会算。每次开始都从零计时，一眼就知道这一段做了多久；之前停掉的留在菜单栏里，累计时间在“今天”里看。不用被 25 分钟一轮的番茄钟赶着走。
+点**开始**，时间就一秒一秒往前走。要接个电话？点**暂停**，之后在电脑上做什么都不算进去，点**继续**再接着走。做完了就点**结束**。忘了点也没关系，5 分钟没有动鼠标和键盘，它会自动结束，那几分钟也不会算。每次开始都从零计时，一眼就知道这一段做了多久；之前停掉的留在菜单里，累计时间在“今天”里看。不用被 25 分钟一轮的番茄钟赶着走。
 
 你专注的时候，它会戴上眼镜、翻开书，安安静静地在旁边陪你一起读。
 
@@ -72,17 +72,23 @@
 
 ## 你的时间只属于你
 
-不用注册，不上传，不追踪。一切都只留在你的 Mac 上。
+不用注册，不上传，不追踪。一切都只留在你的电脑上。
 
 ## 带一只回家
 
-在 Mac 上打开“终端”，粘贴这一行：
+| 你的电脑 | 下载 |
+| --- | --- |
+| 苹果芯片的 Mac（M1 及以后） | [**PurrPace 苹果芯片版**](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Apple-Silicon.dmg) |
+| 英特尔芯片的 Mac | [**PurrPace Intel 版**](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Intel.dmg) |
+| Windows 10 或 11 | [**PurrPace Windows 版**](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Windows-Setup.exe) |
 
-```bash
-git clone https://github.com/ywang1110/PurrPace.git && cd PurrPace && bash install.sh && open ~/Applications/PurrPace.app
-```
+**Mac**：打开文件，把 PurrPace 拖进“应用程序”。第一次打开时 macOS 会请你确认：先打开一次 PurrPace，再到“系统设置 → 隐私与安全性”里点**仍要打开**。
 
-过一会儿，它就坐在你的屏幕角落，等你给它起名字了。右键点它，或者点菜单栏的 🐱，就能找到其他功能。
+**Windows**：打开文件就会自动装好。如果出现蓝色提示，点**更多信息 → 仍要运行**。
+
+过一会儿，它就坐在你的屏幕角落，等你给它起名字了。右键点它就能找到其他功能，也可以点 Mac 菜单栏的 🐱，或者 Windows 任务栏里的小图标。
+
+🌍 界面会跟随系统语言：中文、English、日本語、Français。
 
 如果今天的心情软了一点，点个 ⭐，也把 PurrPace 分享给那个总是太拼的朋友吧。
 
