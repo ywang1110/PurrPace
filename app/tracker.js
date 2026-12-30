@@ -9,8 +9,8 @@ const SNOOZE = 600, GAP = 30;
 const dayKey = ms => { const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
 
 class Tracker {
-  constructor(data = {}) {
-    this.settings = {...structuredClone(DEFAULTS), ...data.settings};
+  constructor(data = {}, tags = DEFAULTS.tags) {
+    this.settings = {...structuredClone(DEFAULTS), tags: [...tags], ...data.settings};
     this.days = data.days || {};
     this.tag = null; this.last = null; this.pending = 0;
     const run = data.seg ? data.seg.sec : 0; this.sat = data.sat ?? run; this.dry = data.dry ?? run; // active seconds since the last break / drink

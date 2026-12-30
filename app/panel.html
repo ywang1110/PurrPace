@@ -1,8 +1,10 @@
 <!doctype html><meta charset="utf-8"><title>PurrPace</title>
 <style>
+:root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC"}:root:lang(ja){--font:"Hiragino Sans","Segoe UI","Yu Gothic UI","Noto Sans CJK JP"}
+
 :root{--ink:#3f3549;--soft:#7a6d86;--line:#e8dff0;--fill:#8a6aa8;--pale:#efe8f5;--bg:#fbf8fd;--card:#fff}
 @media(prefers-color-scheme:dark){:root{--ink:#f0eaf5;--soft:#b3a6c0;--line:#43394d;--fill:#b596d2;--pale:#382f42;--bg:#241e2a;--card:#2d2634}}
-*{box-sizing:border-box}body{margin:0;padding:20px 20px 26px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;user-select:none}
+*{box-sizing:border-box}body{margin:0;padding:20px 20px 26px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,var(--font),sans-serif;user-select:none}
 #pet{font-weight:600;font-size:16px;color:var(--fill);background:none;border:1px solid transparent;border-radius:9px;padding:3px 8px;margin:-6px 0 6px -9px;width:220px}#pet:hover,#pet:focus{border-color:var(--line);background:var(--card)}
 h1{font-size:30px;line-height:1.2;margin:0;font-weight:700;font-variant-numeric:tabular-nums}h2{font-size:14px;margin:24px 0 8px}
 .soft{color:var(--soft);font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -17,17 +19,17 @@ form{display:flex;gap:7px;margin-top:9px}form input{flex:1;min-width:0}input[typ
 .week .c{height:74px;display:flex;align-items:flex-end}.week .c b{width:100%;border-radius:4px 4px 0 0;background:var(--fill);min-height:2px}.week .z b{background:var(--line)}
 .row{display:flex;align-items:center;gap:8px;padding:7px 0}.row .num{margin-left:auto}.row input[type=number]{width:62px}input[type=checkbox]{accent-color:var(--fill);width:16px;height:16px;margin:0}
 </style>
-<input id="pet" maxlength="20" placeholder="给它起个名字" aria-label="宠物的名字"><h1 id="sum"></h1><div class="soft" id="sub"></div>
-<div id="tags"><div class="head"><h2>正在做什么</h2><button class="link" id="ed"></button></div><div class="chips" id="chips"></div>
+<input id="pet" maxlength="20" data-placeholder="namePlaceholder" data-label="nameLabel"><h1 id="sum"></h1><div class="soft" id="sub"></div>
+<div id="tags"><div class="head"><h2 data-t="doing"></h2><button class="link" id="ed"></button></div><div class="chips" id="chips"></div>
 <div class="two"><button id="hold"></button><button id="go"></button></div>
-<form id="add"><input type="text" id="name" maxlength="40" placeholder="新标签，比如 英语" aria-label="新标签"><button>添加</button></form></div>
-<div id="past"><h2>今天每一段</h2><div id="log"></div></div>
-<h2>今天各标签（累计）</h2><div id="bars"></div>
-<h2>最近 7 天（标签时间）</h2><div class="week" id="week"></div>
-<h2>提醒</h2>
-<label class="row"><input type="checkbox" id="stand"><span>每一段满</span><input type="number" id="standm" min="5" max="240" step="5" aria-label="站立提醒分钟数"><span>分钟提醒站立</span><span class="soft num" id="sc"></span></label>
-<label class="row"><input type="checkbox" id="water"><span>每一段满</span><input type="number" id="waterm" min="5" max="240" step="5" aria-label="喝水提醒分钟数"><span>分钟提醒喝水</span><span class="soft num" id="wc"></span></label>
-<div class="row"><button id="drink">刚喝了水</button></div>
-<label class="row"><input type="checkbox" id="login"><span>开机时自动启动</span></label>
-<p class="soft">点了开始才会计时，点了结束就停。忘了点的话，5 分钟没有动鼠标和键盘会自动结束，那 5 分钟不算。点了暂停就一直等你，点继续再接着走。没有计时的时候，按用电脑的时间提醒。记录只存在这台电脑上。</p>
+<form id="add"><input type="text" id="name" maxlength="40" data-placeholder="newTag" data-label="newTagLabel"><button data-t="add"></button></form></div>
+<div id="past"><h2 data-t="stretches"></h2><div id="log"></div></div>
+<h2 data-t="perTag"></h2><div id="bars"></div>
+<h2 data-t="week"></h2><div class="week" id="week"></div>
+<h2 data-t="reminders"></h2>
+<label class="row"><input type="checkbox" id="stand"><span data-t="every"></span><input type="number" id="standm" min="5" max="240" step="5" data-label="standLabel"><span data-t="standAfter"></span><span class="soft num" id="sc"></span></label>
+<label class="row"><input type="checkbox" id="water"><span data-t="every"></span><input type="number" id="waterm" min="5" max="240" step="5" data-label="waterLabel"><span data-t="waterAfter"></span><span class="soft num" id="wc"></span></label>
+<div class="row"><button id="drink" data-t="drankNow"></button></div>
+<label class="row"><input type="checkbox" id="login"><span data-t="login"></span></label>
+<p class="soft" data-t="about"></p>
 <script src="panel.js"></script>

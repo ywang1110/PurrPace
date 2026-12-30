@@ -1,0 +1,77 @@
+# Builds the installers for Mac and Windows, installs and starts each one, and publishes all three
+# when the version in app/package.json on main is one that has not been released yet.
+name: Installers
+on:
+  push:
+    branches: [main]
+    paths: [app/package.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        run: |
+          tag="v$(jq -r .version app/package.json)"; echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "new=false"; else echo "new=true"; fi >> "$GITHUB_OUTPUT"
+        env: {GH_TOKEN: '${{ github.token }}'}
+  build:
+    needs: version
+    if: needs.version.outputs.new == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15-intel, args: --mac --x64 -c.mac.artifactName=PurrPace-Mac-Intel.dmg, file: PurrPace-Mac-Intel.dmg}
+          - {os: macos-15, args: --mac --arm64 -c.mac.artifactName=PurrPace-Mac-Apple-Silicon.dmg, file: PurrPace-Mac-Apple-Silicon.dmg}
+          - {os: windows-latest, args: --win --x64, file: PurrPace-Windows-Setup.exe}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist -- ${{ matrix.args }}
+      - name: Install and start (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/purr "dist/${{ matrix.file }}"
+          cp -R /tmp/purr/PurrPace.app /Applications/ && hdiutil detach /tmp/purr
+          codesign --verify --deep --strict --verbose=2 /Applications/PurrPace.app
+          lipo -archs /Applications/PurrPace.app/Contents/MacOS/PurrPace
+          plutil -extract LSMinimumSystemVersion raw /Applications/PurrPace.app/Contents/Info.plist
+          node test/smoke.js /Applications/PurrPace.app/Contents/MacOS/PurrPace
+      - name: Install and start (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process "dist/${{ matrix.file }}" -ArgumentList /S -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter PurrPace.exe | Select-Object -First 1
+          node test/smoke.js $exe.FullName
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'shots-${{ matrix.os }}', path: shots, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.file }}', path: 'dist/${{ matrix.file }}', if-no-files-found: error}
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: {pattern: 'PurrPace-*', path: files, merge-multiple: true}
+      - run: gh release create "$TAG" files/* --target "$GITHUB_SHA" --title "PurrPace $TAG" --notes-file docs/RELEASE.md
+        env: {GH_TOKEN: '${{ github.token }}', TAG: '${{ needs.version.outputs.tag }}'}

@@ -85,7 +85,7 @@ function play(name, sound) {
 pet.onPlay(({name, sound}) => play(name, sound));
 pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.doze) return; napping = true; clearTimeout(timer); if (reading()) putDown(); else if (!now) show('doze'); });
 pet.on('timer', ({on, held, text}) => {
-  const go = document.getElementById('go'); go.textContent = !on ? '▶ ' + text : held ? '▶ 继续' : '⏸︎ 暂停'; go.title = on ? text : '';
+  const go = document.getElementById('go'); go.textContent = !on ? '▶ ' + text : held ? '▶ ' + pet.t('resume') : '⏸︎ ' + pet.t('pause'); go.title = on ? text : '';
   document.getElementById('end').hidden = !on; button.classList.toggle('run', on && !held);
   const calm = on && !held; if (calm === quiet) return;
   quiet = calm;
@@ -207,8 +207,8 @@ addEventListener('mousemove', e => {
 addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && !onButton(e) && onCat(e)) { down = {x: e.screenX, y: e.screenY, moved: false}; pet.send('drag-start'); } }); // Control+click opens the menu
 function release() { if (!down) return false; const click = !down.moved; if (down.moved) purr(false); down = null; document.body.classList.remove('drag'); pet.send('drag-end'); return click; }
 addEventListener('mouseup', () => { if (release()) play(toy.kind === 'wand' ? 'bat' : undefined, 'meow'); });
-button.onclick = e => { if (e.target !== button) pet.send('timer', e.target.id); };
-addEventListener('mouseleave', () => { toy.hide(); showButton(false); if (!down) setHit(false); });
+button.onclick = e => { if (e.target !== button) pet.send('timer', e.target.closest('#timer>span').id); };
+document.documentElement.addEventListener('mouseleave', () => { toy.hide(); showButton(false); if (!down) setHit(false); }); // Windows sends no moves over empty pixels, only this
 addEventListener('contextmenu', e => { e.preventDefault(); if (onCat(e)) { release(); pet.send('menu'); } });
 rest.onload = () => setHit(false);
 setTimeout(() => { if (!quiet) play('wave'); }, 1500);
