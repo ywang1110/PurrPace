@@ -398,7 +398,14 @@ def body_def(p,w,a):
     p=rot(p,WR,(1,0,0),e(w['pw'])*a['pw']);p=rot(p,EL_,(1,0,0),e(w['lo'])*a['lo']);p=rot(p,SH,(1,0,0),e(w['up'])*a['up']);p=rot(p,SH,(0,0,1),e(w['up'])*a['out'])
     for k in(2,1,0): p=rot(p,TAILP[k],(0,1,0),e(w['tail'][k])*a['ty'][k]);p=rot(p,TAILP[k],nz(np.cross(TAILP[k+1]-TAILP[k],A(0,1,0))),e(w['tail'][k])*a['tz'][k])
     p=p+(p-A(.05,-1.0,-.3))*(e(w['br'])*a['br']*.022)[...,None]
+    p=crouch(p,a.get('cr',0.))
     return rot(p,LP,(0,0,1),e(w['lean'])*a['lean'])
+CN=A(0,-1.0,-.15);CD=A(*map(float,os.environ.get('CD','-.01,-.62,-.14').split(',')));CA=float(os.environ.get('CA','44'));CZ_=float(os.environ.get('CZR','9')) # crouch: neck pivot, shoulder shift, neck angle, sideways
+def crouch(p,k): # the chest sinks forward over bent front legs and the neck reaches down
+    if k==0: return p
+    w=ss(-1.2,-.6,p[...,1])*k;p=rot(p,CN,(1,0,0),w*CA);p=rot(p,CN,(0,0,1),w*CZ_)
+    y,z=p[...,1],p[...,2];return p+CD*(k*ss(-1.97,-1.05,y)*ss(-1.0,-.2,z))[...,None]
+def crouch4(k): return Matrix.Translation(Vector(B2(CD*k)))@mat4(eul(0,0,CZ_*k)@eul(0,CA*k,0),CN)
 LP=A(.1,-2.04,-.3)
 def ear_w(p):
     o={}
@@ -418,20 +425,20 @@ RIB=[o for o in sc.objects if o.name.split('.')[0] in('ribbon','knot')]
 def setmesh(o,v): o.data.vertices.foreach_set('co',B2(v).astype(np.float32).ravel());o.data.update()
 def setcurve(o,q): o.data.position_data.foreach_set('vector',B2(q).astype(np.float32).ravel());o.data.update_tag()
 LS=float(os.environ.get('LS','.1'))
-def pose_at(yaw,pit,roll,blink=0.,gx=0.,gy=0.,br=0.,lean=0.,ears=None,paw=(0,0,0,0),ty=(0,0,0),tz=(0,0,0),tongue=(0.,0.)):
+def pose_at(yaw,pit,roll,blink=0.,gx=0.,gy=0.,br=0.,lean=0.,ears=None,paw=(0,0,0,0),ty=(0,0,0),tz=(0,0,0),tongue=(0.,0.),cr=0.):
     TG.hide_render=tongue[0]<.04
     if tongue[0]>=.04: setmesh(TG,posed(tongue_pts(*tongue)))
-    a=dict(up=paw[0],lo=paw[1],pw=paw[2],out=paw[3],ty=ty,tz=tz,br=br,lean=lean)
+    a=dict(up=paw[0],lo=paw[1],pw=paw[2],out=paw[3],ty=ty,tz=tz,br=br,lean=lean,cr=cr)
     setmesh(O['body'],body_def(bv,WB,a));setcurve(O['bodyfur'],body_def(bq,WBQ,a))
     for o,v,w in CW: setmesh(o,body_def(v,w,a))
-    L4=mat4(eul(0,0,lean),LP);D4=L4@Matrix.Translation(Vector(B2(A(0,.007*br,.004*br))))@mat4(eul(yaw,pit,roll)@RH.T,PV+HD)
+    L4=mat4(eul(0,0,lean),LP);K4=crouch4(cr);D4=L4@K4@Matrix.Translation(Vector(B2(A(0,.007*br,.004*br))))@mat4(eul(yaw,pit,roll)@RH.T,PV+HD)
     if ears!=LASTEAR[0]:
         ez=ears or {-1:(0,0),1:(0,0)};setmesh(O['head'],posed(ear_def(hv,WE,ez)));setcurve(O['headfur'],posed(ear_def(hq,WEQ,ez)));LASTEAR[0]=ears
     for o in HEAD:o.matrix_world=D4
     for o,c in zip(EYES,EC):o.matrix_world=D4@mat4(eul(gx,-gy,0),posed(c[None])[0])
     for o1,o2,c,ax,u in LIDS:
         e=mix(OPEN[u],SHUT[u],blink);M=D4@mat4(axang(ax,-e),c)@Matrix.Scale(1+LS*ss(.55,1,blink),4);o1.matrix_world=M;o2.matrix_world=M
-    for o in RIB:o.matrix_world=mat4(eul(0,0,lean),LP)@Matrix.Translation(Vector(B2(A(0,.003*br,.006*br))))
+    for o in RIB:o.matrix_world=L4@K4@Matrix.Translation(Vector(B2(A(0,.003*br,.006*br))))
 pose_at(*P['pose'])
 TL=4.0;FPS=int(sys.argv[8]) if len(sys.argv)>8 else 24;NF=int(TL*FPS)
 def track(t,*k): # eased keyframes (time,value)
@@ -480,25 +487,44 @@ def key_doze(i): # 0..1.5 s: eyes get heavy, one last peek, then the head sinks
 def key_sleep(i): # 4 s loop of slow breathing
     w=2*math.pi*i/FPS/TL;b=math.sin(w);tw=math.exp(-((i/FPS-2.6)/.09)**2)
     return act(yaw=NOD['yaw'],pit=NOD['pit']-1.6*math.sin(w-.5)-1.6*math.sin(.5),roll=NOD['roll'],blink=1,br=1.7*b,ears={-1:(-9,-5),1:(-9+12*tw,-5)})
-GX,GZ,GY0,GY1=-.06,.52,-2.04,float(os.environ.get('GY','-.82'))
-if ACT=='drink': # a glass of water that pops up in front of her
-    def lathe(name,prof,m):
-        th=np.linspace(0,2*np.pi,64,endpoint=False);pr=np.array(prof,float);n=len(pr);v=np.stack([GX+np.outer(pr[:,0],np.cos(th)),np.repeat(pr[:,1:],64,1),GZ+np.outer(pr[:,0],np.sin(th))],-1).reshape(-1,3)
-        i,j=np.meshgrid(np.arange(n-1),np.arange(64),indexing='ij');q=np.stack([i*64+j,i*64+(j+1)%64,(i+1)*64+(j+1)%64,(i+1)*64+j],-1).reshape(-1,4);return mk(name,v,q,m)
-    H=GY1-GY0;gm,_,_=mat('glass',Base_Color=(.97,.98,1.),Roughness=.02,Transmission_Weight=1.,IOR=1.18);wm,_,_=mat('water',Base_Color=(.62,.88,1.),Roughness=.0,Transmission_Weight=1.,IOR=1.04)
-    GLASS=[lathe('glass',[(.001,GY0),(.225,GY0),(.24,GY0+.02),(.30,GY1-.012),(.293,GY1),(.284,GY1-.012),(.226,GY0+.06),(.001,GY0+.06)],gm),lathe('water',[(.001,GY0+.065),(.224,GY0+.065),(.224+.056*.93,GY0+H*.94),(.001,GY0+H*.94)],wm)]
-    for o in GLASS: o.visible_shadow=o.visible_diffuse=False # clear water must not darken her chest
-    cy.film_transparent_glass=True
-def glass(k):
-    b=Vector(B2(A(GX,GY0,GZ)))
-    for o in GLASS: o.hide_render=k<.02;o.matrix_world=Matrix.Translation(b)@Matrix.Scale(max(k,.01),4)@Matrix.Translation(-b)
-def key_drink(i):
-    t=i/FPS;w=2*math.pi*t/TL;glass(track(t,(.10,0),(.36,1.08),(.48,1),(3.5,1),(3.60,1.06),(3.82,0)))
-    k=track(t,(.45,0),(.60,-.10),(1.05,1),(2.95,1),(3.35,-.06),(3.6,0));on_=(1.0<=t<2.96);ph=((t-1.0)/.39)%1.
-    lap=math.sin(math.pi*ph)*on_;bl=max(track(t,(.14,0),(.21,1),(.24,1),(.34,0)),track(t,(.95,0),(1.15,1),(2.85,1),(3.05,0)),track(t,(3.12,0),(3.26,1),(3.42,1),(3.62,0)))
-    env=track(t,(0,0),(1.2,1),(2.8,1),(4,0))
-    return act(pit=DP*k-2.5*lap,yaw=3*k,roll=-3*k,blink=bl,br=math.sin(w),paw=(0,0,0,0),tongue=(.95*float(ss(0,.3,ph)*ss(1,.7,ph))*on_,.1),ears={-1:(-6*k,-4*k),1:(-6*k,-4*k)},ty=[a+env*g*math.sin(3*w-f_) for a,g,f_ in zip(REST_TAIL,(5,8,12),(0,.7,1.4))])
-DP=float(os.environ.get('DP','42'))
+BX=A(*map(float,os.environ.get('BX','-.15,-2.04,.52').split(',')));BR,BHT=float(os.environ.get('BR','.36')),float(os.environ.get('BHT','.28'))
+WATER=[];water_=lambda t,a_:[f(t,a_) for f in WATER]
+if ACT=='drink':
+    def grid(name,v,m,wrap=True): # rows of points -> surface
+        n,k=v.shape[:2];i,j=np.meshgrid(np.arange(n-1),np.arange(k if wrap else k-1),indexing='ij');return mk(name,v.reshape(-1,3),np.stack([i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j],-1).reshape(-1,4),m)
+    def ell(c,r_,m,R=np.eye(3)):
+        u,w=np.meshgrid(np.linspace(0,np.pi,21),np.linspace(0,2*np.pi,32,endpoint=False),indexing='ij');return grid('bowl',BX+A(*c)+(np.stack([np.sin(u)*np.cos(w),np.cos(u),np.sin(u)*np.sin(w)],-1)*A(*r_))@np.asarray(R).T,m)
+    def wire(path,r_,m):
+        q=np.asarray(path,float);tn=nz(np.gradient(q,axis=0));a_=nz(np.cross(tn,np.broadcast_to(A(.13,.2,.97),q.shape)));b_=np.cross(tn,a_);th=np.linspace(0,2*np.pi,12,endpoint=False)
+        return grid('bowl',BX+q[:,None]+r_*(np.cos(th)[None,:,None]*a_[:,None]+np.sin(th)[None,:,None]*b_[:,None]),m)
+    cer=lambda n,c,**k:mat(n,**dict(dict(Base_Color=hexc(c),Roughness=.18,Coat_Weight=.8,Coat_Roughness=.04,Subsurface_Weight=.12,Subsurface_Radius=(.05,.04,.03),Subsurface_Scale=.3),**k))[0]
+    BOWL=os.environ.get('BOWL','1');TH=np.linspace(0,2*np.pi,96,endpoint=False)
+    out_=lambda h:BR*(.62+.38*np.sin(np.clip(h/BHT,0,1)*np.pi/2)**.8) # outer radius at height h
+    def body(m,mi,shape=lambda th:1.+0*th):
+        hs=np.linspace(0,1,24)**1.5*BHT;pr=[(.001,0.)]+[(out_(h),h) for h in hs]+[(BR-.012,BHT+.014),(BR-.034,BHT+.006)];pi_=[(BR-.036,BHT+.004)]+[(max(out_(h)-.045,.001),max(h,.05)) for h in hs[::-1]]+[(.001,.05)]
+        f=lambda pr:np.stack([np.outer([a for a,_ in pr],shape(TH)*np.sin(TH)),np.repeat(np.array([[b] for _,b in pr]),96,1),np.outer([a for a,_ in pr],shape(TH)*np.cos(TH))],-1)
+        grid('bowl',BX+f(pr),m);grid('bowl',BX+f(pi_),mi)
+        wm=mat('water',Base_Color=hexc('#bfe4f2'),Roughness=.02,Transmission_Weight=.75,IOR=1.33)[0];hw=BHT-.05;rr=np.linspace(.001,out_(hw)-.047,40)
+        wv=lambda y:BX+np.stack([np.outer(rr,shape(TH)*np.sin(TH)),np.repeat((hw+y)[:,None],96,1),np.outer(rr,shape(TH)*np.cos(TH))],-1)
+        o=grid('water',wv(0*rr),wm);WATER.append(lambda t,a_:setmesh(o,wv(.0055*a_*np.sin(rr*62-t*26)*np.exp(-rr*5)*(1+0*rr)).reshape(-1,3))) # rings run out from the tongue
+    def on(th,h,d=0.): r_=out_(h)+d;return A(r_*np.sin(th),h,r_*np.cos(th)) # a point on the outside, th=0 faces the viewer
+    def ear(th,m,mi,s=1.,h0=None):
+        h0=BHT-.03 if h0 is None else h0;b=on(th,h0,-.012);U=nz(A(np.sin(th)*.12,1,np.cos(th)*.1));N_=nz(A(np.sin(th*.45),0,np.cos(th*.45)));V=nz(np.cross(U,N_));N_=np.cross(V,U)
+        for mm,k,off in((m,1.,0.),(mi,.62,.014)):
+            u=np.linspace(0,1,16)[:,None];w=np.linspace(0,2*np.pi,28,endpoint=False)[None];wd=.115*s*k*(1-u)**.75*(1-.12*u)+.004;dp=.030*s*(1-u)**.6*(1 if k==1. else .5)+.003
+            grid('bowl',BX+b+U*(u*.19*s*k+(.015*s if k<1 else 0))[...,None]+V*(wd*np.cos(w))[...,None]+N_*(dp*np.sin(w)+off)[...,None],mm)
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'bowls.py')).read()) # BOWL=1 cream with a face, 2 lilac and gold, 3 ginger tabby
+    BOWLO=[o for o in sc.objects if o.name.split('.')[0] in('bowl','water')]
+def key_drink(i): # 4 s: a bowl pops up, she looks, bends down, laps six times and comes back up; drink_hold.py lets the bowl stay a while
+    t=i/FPS;w=2*math.pi*t/TL;kb=track(t,(.04,0),(.28,1.10),(.40,1));b=Vector(B2(BX));M=Matrix.Translation(b)@Matrix.Scale(max(kb,.01),4)@Matrix.Translation(-b)
+    for o in BOWLO: o.hide_render=kb<.02;o.matrix_world=M
+    P_=.29;t0=1.14;t1=t0+6*P_;on_=t0<=t<t1;ph=((t-t0)/P_)%1.;lap=math.sin(math.pi*ph)*on_
+    since=(t-t0)%P_ if on_ else max(t-t1,0) if t>=t1 else 9;water_(since,math.exp(-max(t-t1,0)*3) if t>=t0 else 0.)
+    k=track(t,(.42,0),(.56,-.05),(1.12,1),(2.90,1),(3.40,-.03),(3.60,0));look=track(t,(.16,0),(.30,1),(2.95,1),(3.2,0))
+    lick=float(ss(3.30,3.38,t)*ss(3.60,3.50,t));bl=max(.2*k,track(t,(.40,0),(.52,1),(.58,1),(.72,0)),track(t,(1.95,0),(2.05,1),(2.10,1),(2.22,0)),track(t,(3.08,0),(3.24,1),(3.52,1),(3.72,0)))
+    e=track(t,(2.3,0),(2.38,1),(2.50,0));env=track(t,(0,0),(1.2,1),(2.8,1),(4,0))
+    return act(cr=k,pit=1.8*lap+9*look*(1-min(max(k,0),1)),yaw=-15*k-4*look*(1-min(max(k,0),1)),roll=4*k,blink=min(bl,1),gy=-13*look,br=math.sin(w),
+        tongue=(max(.98*float(ss(0,.30,ph)*ss(1.,.66,ph))*on_,.6*lick),.05 if on_ else .7),ears={-1:(-5*k,-3*k),1:(-5*k+14*e,-3*k-5*e)},ty=[a+env*g*math.sin(3*w-f_) for a,g,f_ in zip(REST_TAIL,(5,8,12),(0,.7,1.4))])
 def key_bat(i): # 2.5 s: spots the toy, reaches up and swats at it twice
     t=i/FPS;w=2*math.pi*t/2.5
     k=track(t,(.12,0),(.50,1.04),(.60,1),(1.70,1),(2.25,0));on_=track(t,(.5,0),(.62,1),(1.55,1),(1.72,0));s_=math.sin(2*math.pi*(t-.6)/.52)*on_

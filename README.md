@@ -34,7 +34,7 @@ Every pet is modelled in 3D and rendered strand by strand, so it looks like it c
 <td align="center"><b>And a comb</b><br>Brush gently for purrs and little hearts.</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/drink.gif" alt="The pet laps water from a tall glass"></td>
+<td width="50%"><img src="docs/drink.gif" alt="The pet bends down and laps water from a little bowl with ears"></td>
 <td width="50%"><img src="docs/sleep.gif" alt="The pet nods off, sleeps and wakes up"></td>
 </tr>
 <tr>

@@ -34,7 +34,7 @@
 <td align="center"><b>也能变成梳子</b><br>轻轻梳毛，它会打呼噜，还会冒小爱心。</td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/drink.gif" alt="宠物从高高的玻璃杯里舔水喝"></td>
+<td width="50%"><img src="docs/drink.gif" alt="宠物低下头，从带小耳朵的碗里舔水喝"></td>
 <td width="50%"><img src="docs/sleep.gif" alt="宠物打瞌睡、睡着、醒来"></td>
 </tr>
 <tr>
