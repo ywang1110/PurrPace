@@ -1,8 +1,8 @@
 <div align="center">
 
-# PurrPace
+# PurrPace: Desktop Pet & Study Timer
 
-**A lifelike 3D pet on your desktop. It keeps you company while you work and study, and tells you when it's time for a break.**
+**A lifelike 3D desktop pet and study timer for Mac and Windows. It keeps you company while you work and study, and tells you when it's time for a break.**
 
 [中文](README.zh-CN.md) · [Bring one home](#bring-one-home) · [MIT License](LICENSE)
 

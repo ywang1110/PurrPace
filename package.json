@@ -1,7 +1,7 @@
 {
   "name": "purrpace",
   "private": true,
-  "description": "A lifelike 3D pet on your desktop that keeps you company while you work and study.",
+  "description": "Desktop pet and study timer: a lifelike 3D pet that keeps you company while you work and study.",
   "license": "MIT",
   "scripts": {
     "start": "electron app",

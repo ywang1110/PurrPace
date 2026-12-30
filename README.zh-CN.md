@@ -1,8 +1,8 @@
 <div align="center">
 
-# PurrPace
+# PurrPace：桌面宠物和学习计时
 
-**住在你桌面上的真实感 3D 宠物。工作学习时陪着你，该休息了会叫你。**
+**住在你电脑桌面上的真实感 3D 桌面宠物，也是学习计时器，支持 Mac 和 Windows。工作学习时陪着你，该休息了会叫你。**
 
 [English](README.md) · [带一只回家](#带一只回家) · [MIT 许可](LICENSE)
 
