@@ -1,1 +1,9 @@
-{"name":"purrpace","productName":"PurrPace","version":"0.2.0","main":"main.js"}
+{
+  "name": "purrpace",
+  "productName": "PurrPace",
+  "version": "0.3.0",
+  "main": "main.js",
+  "description": "A lifelike 3D pet on your desktop",
+  "author": "PurrPace",
+  "license": "MIT"
+}

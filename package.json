@@ -3,6 +3,52 @@
   "private": true,
   "description": "A lifelike 3D pet on your desktop that keeps you company while you work and study.",
   "license": "MIT",
-  "scripts": {"start": "electron app", "test": "node test/tracker.test.js"},
-  "devDependencies": {"electron": "45.8.2"}
+  "scripts": {
+    "start": "electron app",
+    "test": "node test/tracker.test.js && node test/i18n.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.purrpace",
+    "productName": "PurrPace",
+    "copyright": "MIT License",
+    "directories": {
+      "app": "app",
+      "output": "dist"
+    },
+    "electronLanguages": [
+      "en",
+      "en-US",
+      "zh_CN",
+      "zh-CN",
+      "ja",
+      "fr"
+    ],
+    "mac": {
+      "target": "dmg",
+      "icon": "icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "dmg": {
+      "title": "PurrPace"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "PurrPace-Windows-Setup.exe"
+    }
+  }
 }
