@@ -50,7 +50,7 @@ function shot(name) {
   await until('it reads along', () => evaluate('pet.html', 'now === clips.read && now.currentTime > .5')); shot('read');
   for (const [l, later] of [['ja', 'あとで'], ['fr', 'Plus tard'], ['auto', null]]) {
     await evaluate('bubble.html', `pet.send("edit", {what: "lang", value: "${l}"})`);
-    if (later) await until('it switches to ' + l, () => evaluate('bubble.html', `document.getElementById("n").textContent === "${later}"`));
+    if (later) await until('it switches to ' + l, () => evaluate('bubble.html', `pet.t("later") === "${later}" && document.documentElement.lang === "${l}"`));
   }
   await evaluate('bubble.html', 'pet.send("answer", false)');
   await until('the time is saved', () => fs.existsSync(path.join(home, 'time.json')));
