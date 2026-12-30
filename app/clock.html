@@ -5,38 +5,37 @@
 :root.glass{--face:linear-gradient(145deg,#ffffff38,#ffffff0a 45%,#ffffff24)}
 @media(prefers-color-scheme:dark){:root{--ink:#fff;--soft:#ffffffd0;--hole:#ffffff40;--face:linear-gradient(145deg,#4a4060f2,#352d49ee 45%,#40365af0)}:root.glass{--face:linear-gradient(145deg,#ffffff30,#1a142820 45%,#ffffff1c)}#stop{--b:#ffffff2b;--edge:#ffffff60}#d::after{opacity:.55}}
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:-apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
-#d{position:absolute;inset:0;border-radius:50%;background:var(--face);box-shadow:inset 0 0 14px #ffffff50,inset 0 -7px 14px #ffffff28}
-#d::after{content:"";position:absolute;inset:0;border-radius:50%;padding:1.3px;background:conic-gradient(from -50deg,#fff,#ffffff40 18%,#ffffff20 34%,#ffffffd0 50%,#ffffff50 66%,#ffffff20 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+#d{position:absolute;inset:0;border-radius:50%;background:var(--face);box-shadow:inset 0 0 8px #ffffff50,inset 0 -4px 8px #ffffff28}
+#d::after{content:"";position:absolute;inset:0;border-radius:50%;padding:1px;background:conic-gradient(from -50deg,#fff,#ffffff40 18%,#ffffff20 34%,#ffffffd0 50%,#ffffff50 66%,#ffffff20 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 svg{display:block}#ring{position:absolute;inset:0}.hole{fill:var(--hole)}
-.pearl{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s;filter:drop-shadow(0 1.5px 1.5px #5a3f7055)}.on .pearl{transform:none;opacity:1}.on .hole{opacity:0}
-#t{position:absolute;inset:44px 24px auto;text-align:center;line-height:1.12}
-#time{font:600 29px/1.12 ui-rounded,-apple-system,var(--font),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px}#time.long{font-size:25px;line-height:32px}
-#tag{font-size:12px;font-weight:500;color:var(--soft);margin:2px auto 0;max-width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.held #time{opacity:.6}
-#c{position:absolute;left:0;right:0;bottom:28px;display:flex;justify-content:center;gap:9px}
-button{display:flex;align-items:center;justify-content:center;gap:2px;height:38px;min-width:38px;padding:0;border:0;border-radius:99px;font:600 14px/1 -apple-system,var(--font),sans-serif;cursor:pointer}button svg{width:21px;fill:currentColor;flex:none}button[hidden]{display:none}
-#go{color:#fff;background:linear-gradient(160deg,#c39de9e6,#8a69d8e6);box-shadow:inset 0 1px 1px #ffffffb0,inset 0 -2px 5px #ffffff50,0 2px 6px #7b559f50}#go.wide{padding:0 14px 0 9px}#go:not(.wide) span{display:none}
-#stop{color:var(--ink);background:var(--b,#ffffff8c);box-shadow:inset 0 1px 1px var(--edge,#fff),0 1px 5px #38235c1f}
-button:hover{filter:brightness(1.07)}button:active{transform:scale(.94)}
+.pearl{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s;filter:drop-shadow(0 .8px .8px #5a3f7055)}.on .pearl{transform:none;opacity:1}.on .hole{opacity:0}
+#time{position:absolute;inset:19px 0 auto;text-align:center;font:650 18px/22px ui-rounded,-apple-system,var(--font),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px}#time.long{font-size:13.5px}.held #time{opacity:.55}
+#c{position:absolute;left:0;right:0;top:43px;display:flex;justify-content:center;gap:4px}
+button{position:relative;display:grid;place-items:center;width:25px;height:25px;padding:0;border:0;border-radius:99px;cursor:pointer}button svg{width:16px;fill:currentColor}button[hidden]{display:none}
+button::after{content:"";position:absolute;inset:-4px -12px -14px -14px}#stop::after{inset:-4px -14px -14px -2px}#go:not(.only)::after{right:-2px}/* the whole lower half can be clicked */
+#go{color:#fff;background:linear-gradient(160deg,#c39de9f0,#8a69d8f0);box-shadow:inset 0 .8px .8px #ffffffb0,0 1px 4px #7b559f50}#go.only{width:29px;height:29px;margin-top:-1px}#go.only svg{width:19px}
+#stop{color:var(--ink);background:var(--b,#ffffff8c);box-shadow:inset 0 .8px .8px var(--edge,#fff),0 1px 3px #38235c1f}
+button:hover{filter:brightness(1.07)}button:active{transform:scale(.93)}
 </style>
-<div id="d"><svg id="ring" width="168" height="168"><defs><radialGradient id="p" cx=".36" cy=".28"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f8efe9"/><stop offset=".85" stop-color="#dfcdc6"/><stop offset="1" stop-color="#cbb5b0"/></radialGradient></defs></svg>
-<div id="t"><div id="time"></div><div id="tag"></div></div>
-<div id="c"><button id="go"><svg viewBox="0 0 24 24"><path></path></svg><span data-t="go"></span></button><button id="stop" data-label="end"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.800"/></svg></button></div></div>
+<div id="d"><svg id="ring" width="84" height="84"><defs><radialGradient id="p" cx=".36" cy=".28"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f8efe9"/><stop offset=".85" stop-color="#dfcdc6"/><stop offset="1" stop-color="#cbb5b0"/></radialGradient></defs></svg>
+<div id="time"></div>
+<div id="c"><button id="go"><svg viewBox="0 0 24 24"><path></path></svg></button><button id="stop" data-label="end"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.8"/></svg></button></div></div>
 <script>
 const $ = i => document.getElementById(i), N = 25, NS = 'http://www.w3.org/2000/svg'; // a full round of pearls is the time until the stand reminder
-const PLAY = 'M8.2 6.3c0-1.1 1.2-1.7 2.1-1.1l8.1 5.6c.8.6.8 1.8 0 2.4l-8.1 5.600c-.9.6-2.100 0-2.100-1.100z', PAUSE = 'M8.300 5.500h.4a1.800 1.800 0 0 1 1.800 1.800v9.400a1.800 1.800 0 0 1-1.800 1.800h-.4a1.800 1.800 0 0 1-1.800-1.800V7.300a1.800 1.800 0 0 1 1.800-1.800zM15.300 5.500h.4a1.800 1.800 0 0 1 1.800 1.800v9.400a1.800 1.800 0 0 1-1.800 1.800h-.4a1.800 1.800 0 0 1-1.800-1.800V7.300a1.800 1.800 0 0 1 1.800-1.800z';
+const PLAY = 'M8.2 6.3c0-1.1 1.2-1.7 2.1-1.1l8.1 5.6c.8.6.8 1.8 0 2.4l-8.1 5.600c-.9.6-2.1 0-2.1-1.100z', PAUSE = 'M8.3 5.500h.4a1.8 1.8 0 0 1 1.8 1.800v9.400a1.8 1.8 0 0 1-1.8 1.800h-.4a1.8 1.8 0 0 1-1.8-1.800V7.300a1.8 1.8 0 0 1 1.8-1.800zM15.3 5.500h.4a1.8 1.8 0 0 1 1.8 1.800v9.400a1.8 1.8 0 0 1-1.8 1.800h-.4a1.8 1.8 0 0 1-1.8-1.800V7.300a1.8 1.8 0 0 1 1.8-1.800z';
 const beads = Array.from({length: N}, (_, i) => {
   const a = i / N * 2 * Math.PI, g = $('ring').appendChild(document.createElementNS(NS, 'g'));
-  for (const [c, r] of [['hole', 3], ['pearl', 5.6]]) { const e = g.appendChild(document.createElementNS(NS, 'circle')); e.setAttribute('class', c); e.setAttribute('r', r); e.setAttribute('cx', 84 + 72 * Math.sin(a)); e.setAttribute('cy', 84 - 72 * Math.cos(a)); }
+  for (const [c, r] of [['hole', 1.4], ['pearl', 2.8]]) { const e = g.appendChild(document.createElementNS(NS, 'circle')); e.setAttribute('class', c); e.setAttribute('r', r); e.setAttribute('cx', 42 + 36.5 * Math.sin(a)); e.setAttribute('cy', 42 - 36.5 * Math.cos(a)); }
   g.lastChild.setAttribute('fill', 'url(#p)'); return g;
 });
 $('stop').title = pet.t('end');
 pet.on('clock', m => {
   document.documentElement.classList.toggle('glass', !!m.glass); document.body.classList.toggle('held', m.held);
   $('time').textContent = m.time; $('time').classList.toggle('long', m.time.length > 5);
-  $('tag').textContent = m.held ? pet.t('held') : m.tag; $('tag').title = m.tag;
+  $('d').title = m.tag;
   beads.forEach((b, i) => b.classList.toggle('on', i < Math.floor(m.fill * N + 1e-6)));
-  const running = m.on && !m.held; $('go').classList.toggle('wide', !m.on); $('go').querySelector('path').setAttribute('d', running ? PAUSE : PLAY);
-  $('go').title = !m.on ? '' : pet.t(running ? 'pause' : 'resume'); $('stop').hidden = !m.on;
+  const running = m.on && !m.held; $('go').classList.toggle('only', !m.on); $('go').querySelector('path').setAttribute('d', running ? PAUSE : PLAY);
+  $('go').title = !m.on ? pet.t('start', m.tag) : pet.t(running ? 'pause' : 'resume'); $('stop').hidden = !m.on;
 });
 $('go').onclick = () => pet.send('timer', 'go'); $('stop').onclick = () => pet.send('timer', 'end');
 </script>

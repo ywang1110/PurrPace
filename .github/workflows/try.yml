@@ -3,7 +3,7 @@ on: {push: {branches: [try-clock]}}
 permissions: {contents: read}
 jobs:
   glass:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
       - run: |

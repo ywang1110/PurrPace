@@ -107,7 +107,7 @@ function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wav
 
 // ---- clock ----
 // A round glass clock beside the pet, there while the pointer is on the pet or on the clock itself.
-const DIAL = 168, GAP = 12, LINGER = 900; // LINGER: ms to get from the pet to the clock
+const DIAL = 84, GAP = 8, LINGER = 900; // LINGER: ms to get from the pet to the clock
 let dialShown = false, onPet = false, dialSeen = 0, glass = 0, fading;
 const inside = (p, b, m = 0) => p.x >= b.x - m && p.x < b.x + b.width + m && p.y >= b.y - m && p.y < b.y + b.height + m;
 function frost() { // the system's own glass: Liquid Glass from macOS 26 on, a plain blur before. Without it the page draws a nearly solid face

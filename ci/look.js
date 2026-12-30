@@ -8,7 +8,7 @@ const ev=async(page,expression)=>{const t=(await(await fetch(`http://127.0.0.1:$
 (async()=>{await wait(12000);console.log('glass RT media',await ev('clock.html','matchMedia("(prefers-reduced-transparency: reduce)").matches'));console.log('page',await ev('clock.html','JSON.stringify({w:innerWidth,h:innerHeight,x:screenX,y:screenY})'));
 const keep=setInterval(()=>ev('pet.html','pet.send("hit",true)').catch(()=>{}),300);await wait(2500);
 console.log('glass',await ev('clock.html','document.documentElement.className+" "+document.getElementById("time").textContent'));
-const r=JSON.parse(await ev('clock.html','JSON.stringify([screenX,screenY])'));execFileSync('screencapture',['-x','-R',[r[0]-290,r[1]-90,500,330].join(','),'/tmp/s.png']);
+const r=JSON.parse(await ev('clock.html','JSON.stringify([screenX,screenY])'));execFileSync('screencapture',['-x','-R',[r[0]-270,r[1]-130,420,320].join(','),'/tmp/s.png']);
 clearInterval(keep);
 execFileSync('sips',['-s','format','jpeg','-s','formatOptions','70','-Z','1400','/tmp/s.png','--out','/tmp/s.jpg']);
 console.log('IMG:'+name+':'+fs.readFileSync('/tmp/s.jpg').toString('base64').replace(/.{3000}/g,m=>m+'\nIMG:'+name+':'));
