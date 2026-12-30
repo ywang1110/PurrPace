@@ -42,7 +42,11 @@ function shot(name) {
     ps('[M]::To(60,300); [M]::mouse_event(2,0,0,0,0); [M]::mouse_event(4,0,0,0,0); Start-Sleep -m 700;'); shot('menu-closed');
   }
   await evaluate('pet.html', 'pet.send("timer", "go")');
-  await until('the timer runs', () => evaluate('pet.html', 'quiet && document.getElementById("go").textContent.includes(pet.t("pause"))'));
+  await until('the timer runs', () => evaluate('pet.html', 'quiet'));
+  const hover = () => evaluate('pet.html', 'pet.send("hit", true)'); // as if the pointer came by; the clock leaves by itself
+  await until('the clock counts', async () => { await hover(); return evaluate('clock.html', '/^00:(0[2-9]|[1-9])/.test($("time").textContent) && !$("stop").hidden'); }); shot('clock');
+  await evaluate('clock.html', '$("go").click()'); await until('the clock pauses', async () => { await hover(); return evaluate('clock.html', 'document.body.classList.contains("held")'); });
+  await evaluate('clock.html', '$("go").click()'); await until('the clock goes on', async () => { await hover(); return evaluate('clock.html', '!document.body.classList.contains("held")'); });
   await until('it reads along', () => evaluate('pet.html', 'now === clips.read && now.currentTime > .5')); shot('read');
   await evaluate('bubble.html', 'pet.send("answer", false)');
   await until('the time is saved', () => fs.existsSync(path.join(home, 'time.json')));

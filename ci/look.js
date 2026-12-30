@@ -1,0 +1,16 @@
+const {spawn,execFileSync}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path');
+const [exe,name]=process.argv.slice(2),wait=ms=>new Promise(r=>setTimeout(r,ms)),port=9444,home=fs.mkdtempSync(path.join(os.tmpdir(),'p-'));
+const T='English',now=Date.now();
+fs.writeFileSync(path.join(home,'state.json'),JSON.stringify({x:430,y:260,size:'中',name:'Q',tag:T,lastTag:T,quitAt:now}));
+fs.writeFileSync(path.join(home,'time.json'),JSON.stringify({settings:{tags:[T]},seg:{tag:T,start:now-1425e3,end:now,sec:1425},sat:1425,dry:1425}));
+const app=spawn(exe,[`--remote-debugging-port=${port}`,`--user-data-dir=${home}`,'--lang=zh'],{stdio:'inherit'});
+const ev=async(page,expression)=>{const t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.url.endsWith(page));const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);const m=await new Promise(r=>{ws.onmessage=e=>r(JSON.parse(e.data));ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression,returnByValue:true}}))});ws.close();return m.result.result.value};
+(async()=>{await wait(9000);console.log('page',await ev('clock.html','JSON.stringify({w:innerWidth,h:innerHeight,x:screenX,y:screenY})'));
+const keep=setInterval(()=>ev('pet.html','pet.send("hit",true)').catch(()=>{}),300);await wait(2500);
+console.log('glass',await ev('clock.html','document.documentElement.className+" "+document.getElementById("time").textContent'));
+execFileSync('screencapture',['-x','/tmp/s.png']);
+execFileSync('sips',['-g','pixelWidth','-g','pixelHeight','/tmp/s.png'],{stdio:'inherit'});
+clearInterval(keep);
+execFileSync('sips',['-s','format','jpeg','-s','formatOptions','70','-Z','1400','/tmp/s.png','--out','/tmp/s.jpg']);
+console.log('IMG:'+name+':'+fs.readFileSync('/tmp/s.jpg').toString('base64').replace(/.{3000}/g,m=>m+'\nIMG:'+name+':'));
+await wait(2500);app.kill();process.exit(0)})().catch(e=>{console.error(e);app.kill();process.exit(1)});

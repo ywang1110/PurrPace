@@ -20,6 +20,9 @@
       "app": "app",
       "output": "dist"
     },
+    "asarUnpack": [
+      "glass/*"
+    ],
     "electronLanguages": [
       "en",
       "en-US",
