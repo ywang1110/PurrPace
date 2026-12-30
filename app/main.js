@@ -112,7 +112,7 @@ let dialShown = false, onPet = false, dialSeen = 0, glass = false, fading;
 const inside = (p, b, m = 0) => p.x >= b.x - m && p.x < b.x + b.width + m && p.y >= b.y - m && p.y < b.y + b.height + m;
 function frost() { // the system's own glass: Liquid Glass from macOS 26 on, a plain blur before. Without it the page draws a nearly solid face
   if (!mac) return;
-  try { const m = {exports: {}}; process.dlopen(m, path.join(__dirname, 'glass', process.arch + '.node').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)); glass = new m.exports.LiquidGlassNative().addView(dial.getNativeWindowHandle(), {cornerRadius: DIAL / 2}) >= 0; }
+  try { const m = {exports: {}}; process.dlopen(m, path.join(__dirname, 'glass', process.arch + '.node').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)); const n = new m.exports.LiquidGlassNative(), id = n.addView(dial.getNativeWindowHandle(), {cornerRadius: DIAL / 2}); glass = id >= 0; if (process.env.PV) n.setVariant(id, +process.env.PV); }
   catch (e) { console.error('no glass:', e.message); }
 }
 function drawDial(s = tracker.summary(Date.now())) {

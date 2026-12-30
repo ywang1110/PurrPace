@@ -3,7 +3,7 @@ on: {push: {branches: [try-clock]}}
 permissions: {contents: read}
 jobs:
   mac:
-    strategy: {fail-fast: false, matrix: {include: [{os: macos-26-intel, a: x64}, {os: macos-15-intel, a: x64}, {os: macos-26, a: arm64}]}}
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-26-intel, a: x64}, {os: macos-15-intel, a: x64}]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -15,22 +15,7 @@ jobs:
       - run: |
           A=$(ls -d dist/mac*/PurrPace.app); codesign --verify --deep --strict "$A"; find "$A" -name '*.node'
           sw_vers -productVersion
-          node test/smoke.js "$A/Contents/MacOS/PurrPace"
           osascript -e "tell application \"System Events\" to set picture of every desktop to \"$PWD/ci/wall.png\"" || true
-          sleep 2; node ci/look.js "$A/Contents/MacOS/PurrPace" light
-          defaults write -g AppleInterfaceStyle Dark; sleep 1; node ci/look.js "$A/Contents/MacOS/PurrPace" dark
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with: {node-version: 22}
-      - run: npm ci
-      - run: npm run dist -- --win dir --x64
-      - run: node test/smoke.js dist/win-unpacked/PurrPace.exe
-      - shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          $i=[Drawing.Image]::FromFile((Resolve-Path shots/clock.png)); $i.Save("$pwd/c.jpg",[Drawing.Imaging.ImageFormat]::Jpeg)
-          $b=[Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd/c.jpg")); for($k=0;$k -lt $b.Length;$k+=3000){"IMG:win:"+$b.Substring($k,[Math]::Min(3000,$b.Length-$k))}
+          sleep 2; B="$A/Contents/MacOS/PurrPace"; node ci/look.js "$B" light
+          for v in 1 2 3; do PV=$v node ci/look.js "$B" light$v; done
+          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; sleep 2; node ci/look.js "$B" dark; PV=1 node ci/look.js "$B" dark1
