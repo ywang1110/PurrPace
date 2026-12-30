@@ -3,7 +3,7 @@ on: {push: {branches: [try-clock]}}
 permissions: {contents: read}
 jobs:
   mac:
-    strategy: {fail-fast: false, matrix: {include: [{os: macos-26-intel, a: x64}, {os: macos-26, a: arm64}]}}
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, a: x64}]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -20,5 +20,5 @@ jobs:
           defaults write com.apple.universalaccess reduceTransparency -bool false || sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
           echo "RT after: $(defaults read com.apple.universalaccess reduceTransparency 2>&1)"; killall Dock SystemUIServer || true; sleep 4
           B="$A/Contents/MacOS/PurrPace"; node ci/look.js "$B" light || true
-          for v in 1 2; do PV=$v node ci/look.js "$B" light$v || true; done
+          for v in 1; do PV=$v node ci/look.js "$B" light$v || true; done
           osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; sleep 2; node ci/look.js "$B" dark || true
