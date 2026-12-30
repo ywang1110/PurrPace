@@ -37,7 +37,8 @@ function shot(name) {
     ps(at(.5, .6) + '[M]::mouse_event(2,0,0,0,0);' + at(.45, .55) + at(.3, .4) + '[M]::mouse_event(4,0,0,0,0);');
     await until('it can be carried and keeps its size', async () => { const q = await evaluate('pet.html', '({x: screenX, w: innerWidth, h: innerHeight})'); return q.x < p.x - 20 && q.w === p.w && q.h === p.h; }, 5);
     const q = await evaluate('pet.html', '({x: screenX, y: screenY})'); p.x = q.x; p.y = q.y;
-    ps(at(.5, .6) + '[M]::mouse_event(8,0,0,0,0); [M]::mouse_event(16,0,0,0,0); Start-Sleep -m 900;'); shot('menu');
+    const [u, v] = await evaluate('pet.html', '(() => { for (let v = .9; v > .3; v -= .03) for (let u = .4; u < .6; u += .02) if ([-.02, 0, .02].every(d => onCat({clientX: innerWidth * (u + d), clientY: innerHeight * v}))) return [u, v]; })()'); // it may be lying down by now
+    ps(at(.03, .05) + at(u, v) + at(u + .01, v) + 'Start-Sleep -m 300; [M]::mouse_event(8,0,0,0,0); [M]::mouse_event(16,0,0,0,0); Start-Sleep -m 900;'); shot('menu');
     ps('[M]::To(60,300); [M]::mouse_event(2,0,0,0,0); [M]::mouse_event(4,0,0,0,0); Start-Sleep -m 700;'); shot('menu-closed');
   }
   await evaluate('pet.html', 'pet.send("timer", "go")');
