@@ -4,8 +4,6 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const petW = () => innerHeight * .8; // the window is wider than the pet
 const rest = new Image(); rest.id = 'rest'; rest.src = blob('rest.png', 'image/png'); document.body.append(rest);
 
-const button = document.getElementById('timer'); document.body.append(button); // start or end recording, shown while the pointer is on the pet
-
 // ---- clips ----
 // Most clips start and end in the rest pose. doze leads into the sleep loop and wake leads back; take leads into reading and put leads back.
 // lie leads into playing with a ball on its back and up leads back.
@@ -84,9 +82,7 @@ function play(name, sound) {
 }
 pet.onPlay(({name, sound}) => play(name, sound));
 pet.on('nap', on => { if (!on) return wake(); if (napping || frozen || !clips.doze) return; napping = true; clearTimeout(timer); if (reading()) putDown(); else if (!now) show('doze'); });
-pet.on('timer', ({on, held, text}) => {
-  const go = document.getElementById('go'); go.textContent = !on ? '▶ ' + text : held ? '▶ ' + pet.t('resume') : '⏸︎ ' + pet.t('pause'); go.title = on ? text : '';
-  document.getElementById('end').hidden = !on; button.classList.toggle('run', on && !held);
+pet.on('timer', ({on, held}) => {
   const calm = on && !held; if (calm === quiet) return;
   quiet = calm;
   if (reading()) { if (!calm) putDown(); return; }
@@ -195,20 +191,15 @@ function petting(e, on) { // stroking her back and forth, without a button, make
   stroking = true; purr(true); toy.love(); if (!frozen && !napping && clips.enjoy) { if (still()) show('enjoy'); else if (reading() && !after) putDown('enjoy'); }
   clearTimeout(petEnd); petEnd = setTimeout(() => { stroke = 0; stroking = false; purr(false); }, 900);
 }
-let hideButton;
-function showButton(on) { if (on) { clearTimeout(hideButton); hideButton = null; button.classList.add('show'); } else hideButton ||= setTimeout(() => { hideButton = null; button.classList.remove('show'); }, 700); }
-function onButton(e) { const r = button.getBoundingClientRect(); return button.classList.contains('show') && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }
 addEventListener('mousemove', e => {
-  if (!down && onButton(e)) { toy.hide(); showButton(true); return setHit(true); }
-  if (!down) { const on = onCat(e); toy.move(e, on); petting(e, on); showButton(on); return setHit(on); }
+  if (!down) { const on = onCat(e); toy.move(e, on); petting(e, on); return setHit(on); }
   if (!down.moved && Math.hypot(e.screenX - down.x, e.screenY - down.y) > 4) { down.moved = true; document.body.classList.add('drag'); toy.hide(); purr(true, .6); } // being carried is nice
   if (down.moved) pet.send('drag-move');
 });
-addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && !onButton(e) && onCat(e)) { down = {x: e.screenX, y: e.screenY, moved: false}; pet.send('drag-start'); } }); // Control+click opens the menu
+addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && onCat(e)) { down = {x: e.screenX, y: e.screenY, moved: false}; pet.send('drag-start'); } }); // Control+click opens the menu
 function release() { if (!down) return false; const click = !down.moved; if (down.moved) purr(false); down = null; document.body.classList.remove('drag'); pet.send('drag-end'); return click; }
 addEventListener('mouseup', () => { if (release()) play(toy.kind === 'wand' ? 'bat' : undefined, 'meow'); });
-button.onclick = e => { if (e.target !== button) pet.send('timer', e.target.closest('#timer>span').id); };
-document.documentElement.addEventListener('mouseleave', () => { toy.hide(); showButton(false); if (!down) setHit(false); }); // Windows sends no moves over empty pixels, only this
+document.documentElement.addEventListener('mouseleave', () => { toy.hide(); if (!down) setHit(false); }); // Windows sends no moves over empty pixels, only this
 addEventListener('contextmenu', e => { e.preventDefault(); if (onCat(e)) { release(); pet.send('menu'); } });
 rest.onload = () => setHit(false);
 setTimeout(() => { if (!quiet) play('wave'); }, 1500);

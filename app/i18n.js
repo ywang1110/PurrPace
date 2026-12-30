@@ -5,7 +5,7 @@ const TEXT = {
   zh: {
     tags: ['工作', '学习', '阅读', '写作'],
     names: {小: '小', 中: '中', 大: '大', 正常: '正常', 轻一点: '轻一点', 关: '关', 自动: '自动', 逗猫棒: '逗猫棒', 梳子: '梳子', 普通鼠标: '普通鼠标'},
-    start: n => `开始 ${n}`, end: '结束', endTag: n => `结束 ${n}`, pause: '暂停', resume: '继续', switchTo: '换成', startOther: '开始别的',
+    go: '开始', held: '已暂停', start: n => `开始 ${n}`, end: '结束', endTag: n => `结束 ${n}`, pause: '暂停', resume: '继续', switchTo: '换成', startOther: '开始别的',
     recording: n => `正在记录 ${n}`, pausedTag: n => `已暂停 ${n}`, idle: '没有在计时', stopped: '今天停掉的', colon: '：',
     openPanel: '今天的时间和设置…', rename: '改名字…', giveName: '起名字…', wave: '招手', lick: '舔爪子', drink: '喝水', ball: '躺着玩球', nap: '睡一会儿',
     size: '大小', toy: '鼠标变成', sound: '声音', quit: n => `让${n || '它'}休息（退出）`,
@@ -25,7 +25,7 @@ const TEXT = {
   en: {
     tags: ['Work', 'Study', 'Reading', 'Writing'],
     names: {小: 'Small', 中: 'Medium', 大: 'Large', 正常: 'Normal', 轻一点: 'Quieter', 关: 'Off', 自动: 'Automatic', 逗猫棒: 'Feather wand', 梳子: 'Comb', 普通鼠标: 'Normal pointer'},
-    start: n => `Start ${n}`, end: 'End', endTag: n => `End ${n}`, pause: 'Pause', resume: 'Resume', switchTo: 'Switch to', startOther: 'Start something else',
+    go: 'Start', held: 'Paused', start: n => `Start ${n}`, end: 'End', endTag: n => `End ${n}`, pause: 'Pause', resume: 'Resume', switchTo: 'Switch to', startOther: 'Start something else',
     recording: n => `Recording ${n}`, pausedTag: n => `Paused: ${n}`, idle: 'Not recording', stopped: 'Finished today', colon: ': ',
     openPanel: "Today's time and settings…", rename: 'Rename…', giveName: 'Give it a name…', wave: 'Wave', lick: 'Lick a paw', drink: 'Drink water', ball: 'Play with the ball', nap: 'Take a nap',
     size: 'Size', toy: 'Pointer turns into', sound: 'Sound', quit: n => `Let ${n || 'it'} rest (quit)`,
@@ -45,7 +45,7 @@ const TEXT = {
   ja: {
     tags: ['仕事', '勉強', '読書', '執筆'],
     names: {小: '小', 中: '中', 大: '大', 正常: 'ふつう', 轻一点: '小さめ', 关: 'オフ', 自动: '自動', 逗猫棒: 'ねこじゃらし', 梳子: 'くし', 普通鼠标: 'ふつうのポインタ'},
-    start: n => `${n} を開始`, end: '終了', endTag: n => `${n} を終了`, pause: '一時停止', resume: '再開', switchTo: '切り替える', startOther: 'ほかのことを始める',
+    go: '開始', held: '一時停止中', start: n => `${n} を開始`, end: '終了', endTag: n => `${n} を終了`, pause: '一時停止', resume: '再開', switchTo: '切り替える', startOther: 'ほかのことを始める',
     recording: n => `${n} を記録中`, pausedTag: n => `${n} を一時停止中`, idle: '記録していません', stopped: '今日終えた分', colon: '：',
     openPanel: '今日の時間と設定…', rename: '名前を変える…', giveName: '名前をつける…', wave: '手をふる', lick: '毛づくろい', drink: '水を飲む', ball: 'ボールで遊ぶ', nap: 'ひと眠りする',
     size: '大きさ', toy: 'ポインタの形', sound: '音', quit: n => `${n || 'この子'}を休ませる（終了）`,
@@ -65,7 +65,7 @@ const TEXT = {
   fr: {
     tags: ['Travail', 'Études', 'Lecture', 'Écriture'],
     names: {小: 'Petite', 中: 'Moyenne', 大: 'Grande', 正常: 'Normal', 轻一点: 'Plus doux', 关: 'Désactivé', 自动: 'Automatique', 逗猫棒: 'Plumeau', 梳子: 'Peigne', 普通鼠标: 'Pointeur normal'},
-    start: n => `Démarrer ${n}`, end: 'Terminer', endTag: n => `Terminer ${n}`, pause: 'Pause', resume: 'Reprendre', switchTo: 'Passer à', startOther: 'Démarrer autre chose',
+    go: 'Démarrer', held: 'En pause', start: n => `Démarrer ${n}`, end: 'Terminer', endTag: n => `Terminer ${n}`, pause: 'Pause', resume: 'Reprendre', switchTo: 'Passer à', startOther: 'Démarrer autre chose',
     recording: n => `En cours : ${n}`, pausedTag: n => `En pause : ${n}`, idle: 'Aucun chrono en cours', stopped: 'Terminé aujourd’hui', colon: ' : ',
     openPanel: 'Temps du jour et réglages…', rename: 'Changer de nom…', giveName: 'Lui donner un nom…', wave: 'Faire coucou', lick: 'Se lécher la patte', drink: 'Boire de l’eau', ball: 'Jouer à la balle', nap: 'Faire une sieste',
     size: 'Taille', toy: 'Le pointeur devient', sound: 'Son', quit: n => `Laisser ${n || 'votre compagnon'} se reposer (quitter)`,
