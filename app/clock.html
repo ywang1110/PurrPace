@@ -1,41 +1,32 @@
 <!doctype html><meta charset="utf-8"><title>PurrPace</title>
 <style>
-:root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC";--ink:#40354f;--soft:#6b5d80;--hole:#6d559033;--face:linear-gradient(145deg,#fffffffa,#f4eefaf6 45%,#fbf7fff8)}
+:root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC";--ink:#5d4582}
 :root:lang(ja){--font:"Hiragino Sans","Segoe UI","Yu Gothic UI","Noto Sans CJK JP"}
-:root.glass{--face:linear-gradient(145deg,#ffffff38,#ffffff0a 45%,#ffffff24)}
-@media(prefers-color-scheme:dark){:root{--ink:#fff;--soft:#ffffffd0;--hole:#ffffff40;--face:linear-gradient(145deg,#4a4060f2,#352d49ee 45%,#40365af0)}:root.glass{--face:linear-gradient(145deg,#ffffff30,#1a142820 45%,#ffffff1c)}#stop{--b:#ffffff2b;--edge:#ffffff60}#d::after{opacity:.55}}
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:-apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
-#d{position:absolute;inset:0;border-radius:50%;background:var(--face);box-shadow:inset 0 0 8px #ffffff50,inset 0 -4px 8px #ffffff28}
-#d::after{content:"";position:absolute;inset:0;border-radius:50%;padding:1px;background:conic-gradient(from -50deg,#fff,#ffffff40 18%,#ffffff20 34%,#ffffffd0 50%,#ffffff50 66%,#ffffff20 84%,#fff);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
-svg{display:block}#ring{position:absolute;inset:0}.hole{fill:var(--hole)}
-.pearl{transform-box:fill-box;transform-origin:center;transform:scale(0);opacity:0;transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .2s;filter:drop-shadow(0 .8px .8px #5a3f7055)}.on .pearl{transform:none;opacity:1}.on .hole{opacity:0}
-#time{position:absolute;inset:19px 0 auto;text-align:center;font:650 18px/22px ui-rounded,-apple-system,var(--font),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px}#time.long{font-size:13.5px}.held #time{opacity:.55}
-#c{position:absolute;left:0;right:0;top:43px;display:flex;justify-content:center;gap:4px}
-button{position:relative;display:grid;place-items:center;width:25px;height:25px;padding:0;border:0;border-radius:99px;cursor:pointer}button svg{width:16px;fill:currentColor}button[hidden]{display:none}
-button::after{content:"";position:absolute;inset:-4px -12px -14px -14px}#stop::after{inset:-4px -14px -14px -2px}#go:not(.only)::after{right:-2px}/* the whole lower half can be clicked */
-#go{color:#fff;background:linear-gradient(160deg,#c39de9f0,#8a69d8f0);box-shadow:inset 0 .8px .8px #ffffffb0,0 1px 4px #7b559f50}#go.only{width:29px;height:29px;margin-top:-1px}#go.only svg{width:19px}
-#stop{color:var(--ink);background:var(--b,#ffffff8c);box-shadow:inset 0 .8px .8px var(--edge,#fff),0 1px 3px #38235c1f}
-button:hover{filter:brightness(1.07)}button:active{transform:scale(.93)}
+#d{position:absolute;left:4px;top:4px;width:80px;height:80px}
+#d::before{content:"";position:absolute;left:14%;right:8%;bottom:-2px;height:9px;border-radius:50%;background:radial-gradient(closest-side,#3a2c5055,#3a2c5000)}
+#d img{position:absolute;inset:0;width:100%;pointer-events:none}
+#time{position:absolute;left:0;right:0;top:51.6px;transform:translateY(-50%);text-align:center;font:750 15px/1 ui-rounded,-apple-system,var(--font),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px;pointer-events:none}#time.long{font-size:11px;letter-spacing:-.3px}.held #time{opacity:.55}
+button{position:absolute;top:-4px;height:48px;padding:0;border:0;background:none;color:inherit;cursor:pointer}/* each toe is small, so its button takes that whole side of the paw's upper half */
+#go{left:-4px;width:44px;--x:24.6px}#stop{right:-4px;width:44px;--x:19.4px}
+#go.only{width:88px;height:88px;z-index:1}#stop:disabled{opacity:.35;cursor:default}
+button svg,button::before{position:absolute;left:var(--x);top:33.4px;transform:translate(-50%,-50%)}
+button svg{width:12px;fill:currentColor;transition:transform .15s}
+button::before{content:"";width:16px;height:16px;border-radius:50%;background:#fff;filter:blur(1.5px);opacity:0;transition:opacity .15s}
+button:enabled:hover::before{opacity:.75}button:enabled:hover svg{transform:translate(-50%,-50%) scale(1.15)}button:enabled:active svg{transform:translate(-50%,-50%) scale(.85)}
 </style>
-<div id="d"><svg id="ring" width="84" height="84"><defs><radialGradient id="p" cx=".36" cy=".28"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#f8efe9"/><stop offset=".85" stop-color="#dfcdc6"/><stop offset="1" stop-color="#cbb5b0"/></radialGradient></defs></svg>
-<div id="time"></div>
-<div id="c"><button id="go"><svg viewBox="0 0 24 24"><path></path></svg></button><button id="stop" data-label="end"><svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.8"/></svg></button></div></div>
+<div id="d"><img src="paw.png" alt="" draggable="false"><div id="time"></div>
+<button id="go"><svg viewBox="0 0 24 24"><path></path></svg></button><button id="stop"><svg viewBox="0 0 24 24"><rect x="5.500" y="5.500" width="13" height="13" rx="3"/></svg></button></div>
 <script>
-const $ = i => document.getElementById(i), N = 25, NS = 'http://www.w3.org/2000/svg'; // a full round of pearls is the time until the stand reminder
+const $ = i => document.getElementById(i);
 const PLAY = 'M8.2 6.3c0-1.1 1.2-1.7 2.1-1.1l8.1 5.6c.8.6.8 1.8 0 2.4l-8.1 5.6c-.9.6-2.1 0-2.1-1.1z', PAUSE = 'M8.3 5.500h.4a1.8 1.8 0 0 1 1.8 1.800v9.400a1.8 1.8 0 0 1-1.8 1.800h-.4a1.8 1.8 0 0 1-1.8-1.800V7.300a1.8 1.8 0 0 1 1.8-1.800zM15.3 5.500h.4a1.8 1.8 0 0 1 1.8 1.800v9.400a1.8 1.8 0 0 1-1.8 1.800h-.4a1.8 1.8 0 0 1-1.8-1.800V7.300a1.8 1.8 0 0 1 1.8-1.800z';
-const beads = Array.from({length: N}, (_, i) => {
-  const a = i / N * 2 * Math.PI, g = $('ring').appendChild(document.createElementNS(NS, 'g'));
-  for (const [c, r] of [['hole', 1.4], ['pearl', 2.8]]) { const e = g.appendChild(document.createElementNS(NS, 'circle')); e.setAttribute('class', c); e.setAttribute('r', r); e.setAttribute('cx', 42 + 36.5 * Math.sin(a)); e.setAttribute('cy', 42 - 36.5 * Math.cos(a)); }
-  g.lastChild.setAttribute('fill', 'url(#p)'); return g;
-});
 const name = () => { $('stop').title = pet.t('end'); }; name(); pet.onLang(name);
 pet.on('clock', m => {
-  document.documentElement.classList.toggle('glass', !!m.glass); document.body.classList.toggle('held', m.held);
+  document.body.classList.toggle('held', m.held);
   $('time').textContent = m.time; $('time').classList.toggle('long', m.time.length > 5);
   $('d').title = m.tag;
-  beads.forEach((b, i) => b.classList.toggle('on', i < Math.floor(m.fill * N + 1e-6)));
   const running = m.on && !m.held; $('go').classList.toggle('only', !m.on); $('go').querySelector('path').setAttribute('d', running ? PAUSE : PLAY);
-  $('go').title = !m.on ? pet.t('start', m.tag) : pet.t(running ? 'pause' : 'resume'); $('stop').hidden = !m.on;
+  $('go').title = !m.on ? pet.t('start', m.tag) : pet.t(running ? 'pause' : 'resume'); $('stop').disabled = !m.on;
 });
 $('go').onclick = () => pet.send('timer', 'go'); $('stop').onclick = () => pet.send('timer', 'end');
 </script>

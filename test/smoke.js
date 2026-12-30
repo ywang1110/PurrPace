@@ -44,7 +44,7 @@ function shot(name) {
   await evaluate('pet.html', 'pet.send("timer", "go")');
   await until('the timer runs', () => evaluate('pet.html', 'quiet'));
   const hover = () => evaluate('pet.html', 'pet.send("hit", true)'); // as if the pointer came by; the clock leaves by itself
-  await until('the clock counts', async () => { await hover(); return evaluate('clock.html', '/^00:(0[2-9]|[1-9])/.test($("time").textContent) && !$("stop").hidden'); }); shot('clock');
+  await until('the clock counts', async () => { await hover(); return evaluate('clock.html', '/^00:(0[2-9]|[1-9])/.test($("time").textContent) && !$("stop").disabled'); }); shot('clock');
   await evaluate('clock.html', '$("go").click()'); await until('the clock pauses', async () => { await hover(); return evaluate('clock.html', 'document.body.classList.contains("held")'); });
   await evaluate('clock.html', '$("go").click()'); await until('the clock goes on', async () => { await hover(); return evaluate('clock.html', '!document.body.classList.contains("held")'); });
   await until('it reads along', () => evaluate('pet.html', 'now === clips.read && now.currentTime > .5')); shot('read');

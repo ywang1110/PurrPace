@@ -106,18 +106,12 @@ function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) re
 function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', kind === 'water' ? undefined : 'call'); } // no meowing about water
 
 // ---- clock ----
-// A round glass clock beside the pet, there while the pointer is on the pet or on the clock itself.
-const DIAL = 84, GAP = 8, LINGER = 900; // LINGER: ms to get from the pet to the clock
-let dialShown = false, onPet = false, dialSeen = 0, glass = 0, fading;
+// A fluffy paw with the time on it, on the floor beside the pet, there while the pointer is on the pet or on the clock itself.
+const DIAL = 88, GAP = 12, LINGER = 900; // LINGER: ms to get from the pet to the clock
+let dialShown = false, onPet = false, dialSeen = 0, fading;
 const inside = (p, b, m = 0) => p.x >= b.x - m && p.x < b.x + b.width + m && p.y >= b.y - m && p.y < b.y + b.height + m;
-function frost() { // the system's own glass: Liquid Glass from macOS 26 on, a blur before. Without it the page draws a nearly solid face
-  if (!mac) return;
-  try { const m = {exports: {}}; process.dlopen(m, path.join(__dirname, 'glass.node').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)); glass = m.exports.add(dial.getNativeWindowHandle(), DIAL / 2); }
-  catch (e) { console.error('no glass:', e.message); }
-}
 function drawDial(s = tracker.summary(Date.now())) {
-  const live = s.seg && !s.held ? tracker.pending : 0;
-  dial.webContents.send('clock', {glass, on: !!s.seg, held: s.held, time: clock(s.seg ? s.seg.sec : 0), tag: s.tag || nextTag() || '', fill: s.seg ? Math.min(1, (tracker.sat + live) / (s.settings.stand.min * 60)) : 0});
+  dial.webContents.send('clock', {on: !!s.seg, held: s.held, time: clock(s.seg ? s.seg.sec : 0), tag: s.tag || nextTag() || ''});
 }
 function placeDial() {
   if (!dialShown) return;
@@ -126,7 +120,7 @@ function placeDial() {
   const taken = {left: 'right', right: 'left'}[bubbleSide]; // the side of the pet that a bubble is on, which names where its tail is
   const order = ['right', 'left'].filter(k => fits(spots[k])).sort((p, q) => (p === taken) - (q === taken));
   const x = order.length ? spots[order[0]] : Math.min(Math.max(spots.right, a.x), a.x + a.width - DIAL);
-  const y = Math.min(Math.max(c.y + c.height * .52 - DIAL / 2, a.y), a.y + a.height - DIAL);
+  const y = Math.min(Math.max(c.y + c.height + 2 - DIAL, a.y), a.y + a.height - DIAL);
   dial.setBounds({x: Math.round(x), y: Math.round(y), width: DIAL, height: DIAL});
 }
 function fade(to, done) { // without steps the clock would pop in
@@ -135,7 +129,7 @@ function fade(to, done) { // without steps the clock would pop in
 }
 function showDial() {
   dialSeen = Date.now(); if (dialShown || locked || !dial) return;
-  dialShown = true; drawDial(); placeDial(); if (!dial.isVisible()) { dial.setOpacity(0); dial.showInactive(); if (mac) dial.invalidateShadow(); }
+  dialShown = true; drawDial(); placeDial(); if (!dial.isVisible()) { dial.setOpacity(0); dial.showInactive(); }
   fade(1); watchDial();
 }
 function hideDial() { if (!dialShown) return; dialShown = false; fade(0, () => { if (!dialShown) dial.hide(); }); }
@@ -208,13 +202,13 @@ function create() {
   win.loadFile(path.join(__dirname, 'pet.html'));
   win.once('ready-to-show', () => win.showInactive());
   const follow = () => { placeBubble(); placeDial(); }; win.on('move', follow); win.on('resize', follow);
-  const float = (width, height, page, more) => { // a small window that never takes focus
+  const float = (width, height, page) => { // a small window that never takes focus
     const w = new BrowserWindow({width, height, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
-      fullscreenable: false, focusable: false, show: false, ...more, webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang], sandbox: false, spellcheck: false}});
+      fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang], sandbox: false, spellcheck: false}});
     if (mac) w.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
     w.loadFile(path.join(__dirname, page)); return w;
   };
-  bubble = float(BW, BH, 'bubble.html'); dial = float(DIAL, DIAL, 'clock.html', {hasShadow: mac, roundedCorners: false}); frost();
+  bubble = float(BW, BH, 'bubble.html'); dial = float(DIAL, DIAL, 'clock.html');
   bubble.webContents.once('did-finish-load', () => setTimeout(() => { if (bubbleKind) return; if (!state.name) showBubble('name'); else if (!tracker.tag) showBubble('hello'); }, 6000));
 }
 
