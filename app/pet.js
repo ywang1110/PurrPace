@@ -208,7 +208,7 @@ addEventListener('mousedown', e => { if (e.button === 0 && !e.ctrlKey && !onButt
 function release() { if (!down) return false; const click = !down.moved; if (down.moved) purr(false); down = null; document.body.classList.remove('drag'); pet.send('drag-end'); return click; }
 addEventListener('mouseup', () => { if (release()) play(toy.kind === 'wand' ? 'bat' : undefined, 'meow'); });
 button.onclick = e => { if (e.target !== button) pet.send('timer', e.target.closest('#timer>span').id); };
-addEventListener('mouseleave', () => { toy.hide(); showButton(false); if (!down) setHit(false); });
+document.documentElement.addEventListener('mouseleave', () => { toy.hide(); showButton(false); if (!down) setHit(false); }); // Windows sends no moves over empty pixels, only this
 addEventListener('contextmenu', e => { e.preventDefault(); if (onCat(e)) { release(); pet.send('menu'); } });
 rest.onload = () => setHit(false);
 setTimeout(() => { if (!quiet) play('wave'); }, 1500);
