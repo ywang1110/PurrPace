@@ -5,7 +5,7 @@ fs.writeFileSync(path.join(home,'state.json'),JSON.stringify({x:430,y:260,size:'
 fs.writeFileSync(path.join(home,'time.json'),JSON.stringify({settings:{tags:[T]},seg:{tag:T,start:now-1425e3,end:now,sec:1425},sat:1425,dry:1425}));
 const app=spawn(exe,[`--remote-debugging-port=${port}`,`--user-data-dir=${home}`,'--lang=zh'],{stdio:'inherit'});
 const ev=async(page,expression)=>{const t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t=>t.url.endsWith(page));const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);const m=await new Promise(r=>{ws.onmessage=e=>r(JSON.parse(e.data));ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression,returnByValue:true}}))});ws.close();return m.result.result.value};
-(async()=>{await wait(7000);console.log('page',await ev('clock.html','JSON.stringify({w:innerWidth,h:innerHeight,x:screenX,y:screenY})'));
+(async()=>{await wait(12000);console.log('glass RT media',await ev('clock.html','matchMedia("(prefers-reduced-transparency: reduce)").matches'));console.log('page',await ev('clock.html','JSON.stringify({w:innerWidth,h:innerHeight,x:screenX,y:screenY})'));
 const keep=setInterval(()=>ev('pet.html','pet.send("hit",true)').catch(()=>{}),300);await wait(2500);
 console.log('glass',await ev('clock.html','document.documentElement.className+" "+document.getElementById("time").textContent'));
 const r=JSON.parse(await ev('clock.html','JSON.stringify([screenX,screenY])'));execFileSync('screencapture',['-x','-R',[r[0]-290,r[1]-90,500,330].join(','),'/tmp/s.png']);
