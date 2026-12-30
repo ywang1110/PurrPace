@@ -31,7 +31,7 @@ const beads = Array.from({length: N}, (_, i) => {
 });
 $('stop').title = pet.t('end');
 pet.on('clock', m => {
-  document.documentElement.classList.toggle('glass', m.glass); document.body.classList.toggle('held', m.held);
+  document.documentElement.classList.toggle('glass', !!m.glass); document.body.classList.toggle('held', m.held);
   $('time').textContent = m.time; $('time').classList.toggle('long', m.time.length > 5);
   $('tag').textContent = m.held ? pet.t('held') : m.tag; $('tag').title = m.tag;
   beads.forEach((b, i) => b.classList.toggle('on', i < Math.floor(m.fill * N + 1e-6)));

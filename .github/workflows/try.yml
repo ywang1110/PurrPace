@@ -2,14 +2,25 @@ name: Try the clock
 on: {push: {branches: [try-clock]}}
 permissions: {contents: read}
 jobs:
+  glass:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          bash glass/build.sh; shasum -a 256 app/glass.node; base64 -i app/glass.node | fold -w 3000 | sed 's/^/IMG:node:/'
+      - uses: actions/upload-artifact@v4
+        with: {name: glass, path: app/glass.node}
   mac:
-    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, a: x64}]}}
+    needs: glass
+    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, a: x64, m: '13 11 12 5 6'}, {os: macos-26-intel, a: x64, m: ''}]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: {node-version: 22}
+      - uses: actions/download-artifact@v5
+        with: {name: glass, path: app}
       - run: npm ci && npm test
       - run: npm run dist -- --mac dir --${{ matrix.a }}
       - run: |
@@ -20,5 +31,5 @@ jobs:
           defaults write com.apple.universalaccess reduceTransparency -bool false || sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
           echo "RT after: $(defaults read com.apple.universalaccess reduceTransparency 2>&1)"; killall Dock SystemUIServer || true; sleep 4
           B="$A/Contents/MacOS/PurrPace"; node ci/look.js "$B" light || true
-          for v in 1; do PV=$v node ci/look.js "$B" light$v || true; done
+          for v in ${{ matrix.m }}; do PV=$v node ci/look.js "$B" light$v || true; done
           osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; sleep 2; node ci/look.js "$B" dark || true
