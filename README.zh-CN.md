@@ -7,7 +7,7 @@
 
 <!-- video:start -->
 
-https://github.com/user-attachments/assets/9b70b879-b0a6-4aa6-861b-d861743aa921
+https://github.com/user-attachments/assets/def5a56a-6e7c-4b68-b03d-93efb75350e1
 
 <!-- video:end -->
 
@@ -27,7 +27,7 @@ PurrPace 不会。鼠标和键盘 5 分钟没动静，它就自动结束这一�
 
 <img src="docs/today-zh.jpg" width="100%" alt="“今天”面板：这一段的时间、今天累计、各标签时间和最近 7 天">
 
-标签自己定，今天和这一周的时间花在哪儿，打开就能看到。
+每一段都会记下来。标签自己定，今天和这一周的时间花在哪儿，打开就能看到。
 
 ## 有它陪着
 

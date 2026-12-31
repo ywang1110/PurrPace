@@ -7,7 +7,7 @@ Free for Mac and Windows.
 
 <!-- video:start -->
 
-https://github.com/user-attachments/assets/a906c94e-8b42-42e7-aebc-c4e96cfb7f67
+https://github.com/user-attachments/assets/91739b85-d369-484b-8820-0ba2a490174d
 
 <!-- video:end -->
 
@@ -27,7 +27,7 @@ Taking a call? Press Pause. Nothing counts until you come back and press Resume.
 
 <img src="docs/today-en.jpg" width="100%" alt="The Today panel shows this session, today's total, time per tag and the last seven days">
 
-Add your own tags, and see where today and the past week went.
+Every session is saved. Add your own tags, and see where today and the past week went.
 
 ## Good company
 
