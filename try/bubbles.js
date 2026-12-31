@@ -15,7 +15,7 @@ const edit = (what, value) => ev('bubble.html', `pet.send("edit", ${JSON.stringi
   try { for (let i = 0; i < 60; i++) { try { await ev('bubble.html', '1'); break; } catch { await wait(500); } } await wait(7000);
     for (const l of ['en', 'ja', 'fr', 'zh']) { await edit('lang', l); await wait(300);
       for (const k of ['name', 'hello', 'stand', 'water', 'ended']) { await edit('say', k); await wait(350);
-        const o = await ev('bubble.html', '[innerWidth, innerHeight, n.offsetTop - s.offsetTop - s.offsetHeight, Math.max(n.scrollWidth - n.clientWidth, y.scrollWidth - y.clientWidth), n.offsetHeight, y.offsetHeight].join()'); console.log('FIT', l, k, 'w,h,gap,btn overflow,btn heights', o);
+        const o = await ev('bubble.html', '[innerWidth, innerHeight, b.offsetHeight, Math.max(n.scrollWidth - n.clientWidth, y.scrollWidth - y.clientWidth), n.offsetHeight, y.offsetHeight].join()'); console.log('FIT', l, k, 'w,h,card h,btn overflow,btn heights', o);
         if (l === 'zh' || k === 'ended') await shot(`${l}-${k}`); } }
     for (const b of ['black', 'white', 'color', 'code']) { fs.writeFileSync(bgf, b); await wait(700); if (!linux) await shot('zh-ended-' + b); }
     if (!linux) { ev('pet.html', 'pet.send("menu")').catch(() => {}); await wait(1500); await shot('menu'); }

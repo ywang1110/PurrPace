@@ -97,7 +97,7 @@ const SAY = {
   hello: () => ({text: t('sayHello'), yes: t('helloYes'), no: t('no')}),
 };
 const RIM = mac ? 0 : 8; // on a Mac the window is the bubble; elsewhere the page draws it, with room for its shadow
-let BW, BH;
+let BW = 0, BH = 100; // the height follows the words
 let bubbleKind = null;
 let bubbleSide = null;
 function placeBubble() {
@@ -109,7 +109,8 @@ function placeBubble() {
   bubble.setBounds({x: Math.round(x), y: Math.round(y), width: BW, height: BH});
   bubbleSide = side;
 }
-function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); placeDial(); }
+function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, width: BW - 2 * RIM, ...SAY[kind]()}); }
+ipcMain.on('fit', (e, h) => { if (!bubbleKind) return; BH = Math.ceil(h) + 2 * RIM; placeBubble(); bubble.showInactive(); placeDial(); });
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
 function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', kind === 'water' ? undefined : 'call'); } // no meowing about water
 
@@ -165,7 +166,7 @@ function setSound(name) { state.sound = name; win.webContents.send('volume', VOL
 // The user's choice, or the language of the system. --lang=fr stands in for the system.
 function pickLang() {
   lang = state.lang !== 'auto' ? state.lang : i18n.choose([app.commandLine.getSwitchValue('lang'), ...app.getPreferredSystemLanguages()].filter(Boolean));
-  [BW, BH] = (lang === 'zh' ? [258, 118] : [272, 128]).map(n => n + 2 * RIM); // the other languages need longer sentences
+  BW = (lang === 'zh' ? 248 : 276) + 2 * RIM; // the other languages need longer sentences
 }
 function setLang(v) {
   const untouched = !tracker.tag && !Object.values(tracker.days).some(d => Object.keys(d.tags).length) && String(tracker.settings.tags) === String(t('tags'));

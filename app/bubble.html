@@ -3,14 +3,14 @@
 <style>
 :root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC"}:root:lang(ja){--font:"Hiragino Sans","Segoe UI","Yu Gothic UI","Noto Sans CJK JP"}
 
-html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/1.45 -apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
-#b{position:absolute;inset:8px;background:var(--veil);border:1px solid var(--edge);border-radius:14px;box-shadow:0 0 0 .5px var(--hair),0 2px 7px rgba(20,20,26,.28);padding:13px 14px 12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
-[data-glass=mac] #b{inset:0;border-radius:var(--round);box-shadow:none}[data-glass=clear]{--veil:linear-gradient(168deg,rgba(247,247,248,.95),rgba(226,226,229,.92) 48%,rgba(210,210,213,.92))}/* clear: see-through without a blur, so nearly solid */
-#s{font-weight:500}.r{display:flex;gap:8px}button{flex:1;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--edge);border-radius:10px;padding:4px 6px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/20px -apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
+#b{position:absolute;left:8px;top:8px;background:var(--veil);border:1px solid var(--edge);border-radius:14px;box-shadow:0 0 0 .5px var(--hair),0 2px 7px rgba(20,20,26,.28);padding:13px 14px 12px;box-sizing:border-box}
+[data-glass=mac] #b{left:0;top:0;border-radius:var(--round);box-shadow:none}[data-glass=clear]{--veil:linear-gradient(168deg,rgba(247,247,248,.95),rgba(226,226,229,.92) 48%,rgba(210,210,213,.92))}/* clear: see-through without a blur, so nearly solid */
+#s{font-weight:500;text-wrap:pretty}.r{display:flex;gap:8px;margin-top:12px}button{flex:1 0 auto;white-space:nowrap;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--edge);border-radius:10px;padding:4px 6px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
 #y{background:var(--fill);border-color:transparent;color:#fff;box-shadow:var(--lit)}#y:hover{background:var(--fill2)}button:active{transform:scale(.97)}
 </style><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div>
 <script>
 const $ = i => document.getElementById(i);
-pet.on('say', m => { $('s').textContent = m.text; $('y').textContent = m.yes; $('n').textContent = m.no; });
+pet.on('say', m => { $('s').textContent = m.text; $('y').textContent = m.yes; $('n').textContent = m.no; $('b').style.width = m.width + 'px'; pet.send('fit', $('b').offsetHeight); }); // shown once the window is as tall as the words need
 $('y').onclick = () => pet.send('answer', true); $('n').onclick = () => pet.send('answer', false);
 </script>
