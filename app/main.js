@@ -177,7 +177,7 @@ function setSound(name) { state.sound = name; win.webContents.send('volume', VOL
 // The user's choice, or the language of the system. --lang=fr stands in for the system.
 function pickLang() {
   lang = state.lang !== 'auto' ? state.lang : i18n.choose([app.commandLine.getSwitchValue('lang'), ...app.getPreferredSystemLanguages()].filter(Boolean));
-  BW = lang === 'zh' ? 256 : 290; // the other languages need longer sentences
+  BW = lang === 'zh' ? 268 : 290; // the other languages need longer sentences
 }
 function setLang(v) {
   const untouched = !tracker.tag && !Object.values(tracker.days).some(d => Object.keys(d.tags).length) && String(tracker.settings.tags) === String(t('tags'));

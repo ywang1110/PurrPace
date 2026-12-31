@@ -6,14 +6,14 @@
 html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/20px ui-rounded,-apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
 #c{position:absolute;inset:0;width:100%;height:100%}
 #b{position:absolute;padding:17px 18px 15px;box-sizing:border-box;text-align:center}
-#s{font-weight:500;padding:0 4px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}/* keep-all: Chinese and Japanese break after a comma, not inside a word */.r{display:flex;gap:8px;margin-top:12px}button{flex:1;white-space:nowrap;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--edge);border-radius:16px;padding:5px 10px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
+#s{font-weight:500;padding:0 4px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}/* keep-all: Chinese and Japanese break after a comma, not inside a phrase */.r{display:flex;gap:8px;margin-top:12px}button{flex:1;white-space:nowrap;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--edge);border-radius:16px;padding:5px 10px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
 #y{background:var(--fill);border-color:transparent;color:#fff;box-shadow:var(--lit)}#y:hover{background:var(--fill2)}button:active{transform:scale(.97)}
 </style><canvas id="c"></canvas><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div>
 <script>
 const $ = i => document.getElementById(i), ROUND = 30, blurred = () => document.documentElement.dataset.glass === 'mac';
 let shape = '';
 pet.on('say', m => { // the window becomes as tall as the words need; main.js answers with "place"
-  $('s').textContent = m.text; $('y').textContent = m.yes; $('n').textContent = m.no; shape = '';
+  $('s').textContent = /zh|ja/.test(pet.lang()) ? m.text.replace(/ /g, '\u00a0') : m.text; $('y').textContent = m.yes; $('n').textContent = m.no; shape = '';
   Object.assign($('b').style, {width: m.width + 'px', left: m.rim + 'px', top: m.rim + 'px'}); pet.send('fit', $('b').offsetHeight);
 });
 // A round speech bubble. Its soft little tail leaves the given side, centred at p.at, towards the pet.
