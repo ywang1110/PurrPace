@@ -2,79 +2,55 @@
 
 # PurrPace：桌面宠物和学习计时
 
-**住在你电脑桌面上的真实感 3D 桌面宠物，也是学习计时器，支持 Mac 和 Windows。工作学习时陪着你，该休息了会叫你。**
+**一只住在电脑桌面上的 3D 宠物，陪你工作学习，顺便帮你记时间。**<br>
+免费，Mac 和 Windows 都能用。
 
-[English](README.md) · [带一只回家](#带一只回家) · [MIT 许可](LICENSE)
+<!-- video:start -->
+<img src="docs/cover-zh.jpg" width="100%" alt="戴金框眼镜的宠物在旁边看书，气泡写着：5 分钟没有动静，我先帮你结束了“学习”">
+<!-- video:end -->
 
-<img src="docs/hero.gif" width="860" alt="宠物坐在文档旁边，提醒你喝水，然后陪你一起喝">
+**[Mac 苹果芯片](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Apple-Silicon.dmg)** &nbsp;·&nbsp; **[Mac 英特尔](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Intel.dmg)** &nbsp;·&nbsp; **[Windows](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Windows-Setup.exe)**
+
+[English](README.md) · [安装说明](#下载)
 
 </div>
 
-有些日子特别长。PurrPace 在你的屏幕角落放一个软乎乎的小伙伴，让你不用一个人熬过去。
+## 走开的时间，不会算进去
 
-每只宠物都是 3D 建模，毛一根一根渲染出来，好像随时会从屏幕里跳出来。它有亮晶晶的大眼睛，系着淡紫色蝴蝶结，只是还没有名字。**名字由你来起。**
+点了开始，中途走开，忘了停。一般的计时器会把这一小时也算成学习。
 
-## 你理它，它就理你
+PurrPace 不会。鼠标和键盘 5 分钟没动静，它就自动结束这一段，这几分钟也不算。
+
+要接电话？点暂停，回来再点继续，中间的时间不计。
+
+<img src="docs/today-zh.jpg" width="100%" alt="“今天”面板：这一段的时间、今天累计、各标签时间和最近 7 天">
+
+标签自己定，今天和这一周的时间花在哪儿，打开就能看到。
+
+## 有它陪着
+
+点开始，它就戴上眼镜，翻开书，在旁边陪你看。你专注的时候，它很安静。
 
 <table>
 <tr>
-<td width="50%"><img src="docs/wave.gif" alt="宠物歪头招手"></td>
-<td width="50%"><img src="docs/lick.gif" alt="宠物闭着眼睛舔爪子"></td>
+<td width="33%"><img src="docs/still-wave.jpg" alt="宠物歪着头抬起爪子"></td>
+<td width="33%"><img src="docs/still-drink.jpg" alt="宠物低头喝小碗里的水"></td>
+<td width="33%"><img src="docs/still-ball.jpg" alt="宠物躺着玩粉色的球"></td>
 </tr>
 <tr>
-<td align="center"><b>点它一下</b><br>软软地应一声，歪着头朝你招手。</td>
-<td align="center"><b>让它自己待着</b><br>眯起眼睛，认认真真舔爪子。</td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/wand.gif" alt="宠物伸爪子够逗猫棒"></td>
-<td width="50%"><img src="docs/comb.gif" alt="宠物闭着眼睛享受梳毛"></td>
-</tr>
-<tr>
-<td align="center"><b>鼠标变成逗猫棒</b><br>在它头边晃一晃，小爪子就伸过来了。</td>
-<td align="center"><b>也能变成梳子</b><br>轻轻梳毛，它会打呼噜，还会冒小爱心。</td>
-</tr>
-<tr>
-<td width="50%"><img src="docs/drink.gif" alt="宠物低下头，从带小耳朵的碗里舔水喝"></td>
-<td width="50%"><img src="docs/sleep.gif" alt="宠物打瞌睡、睡着、醒来"></td>
-</tr>
-<tr>
-<td align="center"><b>喝水时间</b><br>你喝一口，它也陪你喝一口。</td>
-<td align="center"><b>你不在的时候</b><br>它会慢慢睡着，等你回来就醒。</td>
+<td align="center"><b>坐满 50 分钟</b><br>叫你起来动一动。</td>
+<td align="center"><b>满 1 小时</b><br>陪你喝口水。</td>
+<td align="center"><b>休息的时候</b><br>逗它玩，给它梳毛。</td>
 </tr>
 </table>
 
-<p align="center"><img src="docs/ball.gif" width="420" alt="宠物躺下来，抱着粉色毛线球玩"><br><b>躺倒，玩球！</b><br>你休息的时候，它会突然翻个身，抱着毛线球蹬来蹬去。</p>
+名字你来起，多久提醒一次也由你定。
 
-🐾 **一直有点小动静**：摇摇尾巴，慢慢眨眨眼，歪歪头。<br>
-🎀 **抱它换个地方**：它会在你怀里打呼噜，也会记住自己喜欢的位置。<br>
-🏷️ **给它起个名字**：从此它就是你的了。<br>
-🔈 **真实又温柔的声音**：大声、小声、安静，都听你的。
+## 免费，也不收集数据
 
-## 看见自己真正专注了多久
+不用注册，不追踪，记录只留在你的电脑上。
 
-<img src="docs/panel.png" width="720" alt="“今天”面板，显示各标签时间和最近 7 天">
-
-点**开始**，时间就一秒一秒往前走。要接个电话？点**暂停**，之后在电脑上做什么都不算进去，点**继续**再接着走。做完了就点**结束**。忘了点也没关系，5 分钟没有动鼠标和键盘，它会自动结束，那几分钟也不会算。每次开始都从零计时，一眼就知道这一段做了多久；之前停掉的留在菜单里，累计时间在“今天”里看。不用被 25 分钟一轮的番茄钟赶着走。
-
-你专注的时候，它会戴上眼镜、翻开书，安安静静地在旁边陪你一起读。
-
-<img src="docs/read.gif" width="420" alt="宠物戴着配珍珠链的金框眼镜，读一本厚厚的蓝皮书">
-
-标签可以自己定。今天的时间花在哪儿、这一周过得怎么样，打开就能看到。
-
-## 也有人在照顾你
-
-- 🧍 **一段满 50 分钟了？** 它会招手，叫你起来伸个懒腰。
-- 💧 **满 1 小时了？** 它会安安静静地陪你喝一口水。
-- 🌙 **正忙着？** 跟它说“10 分钟后”，它会乖乖等。
-
-多久提醒一次，你说了算。
-
-## 你的时间只属于你
-
-不用注册，不上传，不追踪。一切都只留在你的电脑上。
-
-## 带一只回家
+## 下载
 
 | 你的电脑 | 下载 |
 | --- | --- |
@@ -90,6 +66,6 @@
 
 🌍 界面会跟随系统语言，也可以自己选：中文、English、日本語、Français。
 
-如果今天的心情软了一点，点个 ⭐，也把 PurrPace 分享给那个总是太拼的朋友吧。
+觉得好用，点个 ⭐，让更多人看到它。
 
-<sub>想知道它是怎么做出来的？看看[制作说明](docs/DEVELOPMENT.md)。</sub>
+<sub>[制作说明](docs/DEVELOPMENT.md) · [MIT 许可](LICENSE)</sub>
