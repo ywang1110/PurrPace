@@ -7,7 +7,7 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/
 #b{position:absolute;inset:8px;background:var(--veil);border:1px solid var(--edge);border-radius:14px;box-shadow:0 0 0 .5px var(--hair),0 2px 7px rgba(20,20,26,.28);padding:13px 14px 12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
 [data-glass=mac] #b{inset:0;border-radius:var(--round);box-shadow:none}[data-glass=clear]{--veil:linear-gradient(168deg,rgba(247,247,248,.95),rgba(226,226,229,.92) 48%,rgba(210,210,213,.92))}/* clear: see-through without a blur, so nearly solid */
 #s{font-weight:500}.r{display:flex;gap:8px}button{flex:1;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--edge);border-radius:10px;padding:4px 6px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
-#y{background:var(--fill);border-color:var(--fill);color:#fff}#y:hover{background:#4a4b52}button:active{transform:scale(.97)}
+#y{background:var(--fill);border-color:transparent;color:#fff;box-shadow:var(--lit)}#y:hover{background:var(--fill2)}button:active{transform:scale(.97)}
 </style><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div>
 <script>
 const $ = i => document.getElementById(i);

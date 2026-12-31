@@ -11,7 +11,7 @@ function draw() {
   const s = JSON.stringify([tag, held, next, settings.tags, editing]); // leave the buttons alone while only numbers change
   if (s !== sig) {
     sig = s; $('tags').classList.toggle('edit', editing); $('add').hidden = !editing && settings.tags.length > 0; $('ed').textContent = pet.t(editing ? 'done' : 'editTags');
-    $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', editing ? '' : n === tag ? 'on' : !tag && n === next ? 'pick' : '', n); b.setAttribute('aria-pressed', n === (tag || next)); b.onclick = () => editing ? edit('removeTag', n) : edit(tag ? 'start' : 'next', n); return b; }));
+    $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', editing ? '' : n === (tag || next) ? 'on' : '', n); b.setAttribute('aria-pressed', n === (tag || next)); b.onclick = () => editing ? edit('removeTag', n) : edit(tag ? 'start' : 'next', n); return b; }));
     $('go').className = tag ? '' : 'on'; $('go').textContent = tag ? `■ ${pet.t('endTag', tag)}` : `▶ ${pet.t('start', next || '')}`; $('go').disabled = !tag && !next;
     $('hold').hidden = !tag; $('hold').className = held ? 'on' : ''; $('hold').textContent = held ? '▶ ' + pet.t('resume') : '⏸︎ ' + pet.t('pause');
   }

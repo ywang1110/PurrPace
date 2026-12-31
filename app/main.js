@@ -84,7 +84,7 @@ function tick() {
 const glass = mac ? 'mac' : windows && +os.release().split('.')[2] >= 22621 ? 'win' : 'none';
 const GLASS = {
   mac: {titleBarStyle: 'hidden', trafficLightPosition: {x: 18, y: 17}, vibrancy: 'hud', visualEffectState: 'active', backgroundColor: '#00000000'},
-  win: {titleBarStyle: 'hidden', titleBarOverlay: {color: '#00000000', symbolColor: '#1f2023', height: 46}, backgroundMaterial: 'acrylic', backgroundColor: '#00000000'},
+  win: {titleBarStyle: 'hidden', titleBarOverlay: {color: '#00000000', symbolColor: '#2c2d32', height: 46}, backgroundMaterial: 'acrylic', backgroundColor: '#00000000'},
   none: {backgroundColor: '#e4e4e5'},
 };
 

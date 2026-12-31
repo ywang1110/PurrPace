@@ -18,7 +18,7 @@ function screen(f) {
   else if (process.platform === 'win32') execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $s=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $b=New-Object Drawing.Bitmap $s.Width,$s.Height; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0,0,0,0,$b.Size); $b.Save('${path.resolve(f)}.png')`]);
 }
 (async () => {
-  await wait(4000);
+  await wait(1500);
   const app = spawn(exe, [...extra, `--remote-debugging-port=${port}`, `--user-data-dir=${home}`, appdir], {stdio: 'inherit'});
   try {
     for (let i = 0; i < 60; i++) { try { await ev('bubble.html', '1'); break; } catch { await wait(500); } }
