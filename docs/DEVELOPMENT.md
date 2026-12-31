@@ -12,6 +12,7 @@ npm test      # time tracking, reminder rules and languages
 | `app/tracker.js` | Time and reminder rules, independent of Electron |
 | `app/pet.*`, `app/bubble.html`, `app/panel.*` | The pet and its sounds, the speech bubble, the panel |
 | `app/clock.html`, `app/paw.png` | The fluffy paw beside the pet, with the time on its pad and the buttons on its toes. `render/paw.py` renders the picture |
+| `glass/`, `app/glass.node` | The frosted glass behind the speech bubble on a Mac, cut to its outline, and the file `glass/build.sh` makes from it. Windows gets a nearly solid bubble |
 | `app/i18n.js` | Every text, in Chinese, English, Japanese and French. Add a block to add a language |
 | `render/` | The Blender (Cycles) scene, written in Python, that renders the clips |
 

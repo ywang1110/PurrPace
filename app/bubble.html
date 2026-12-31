@@ -1,21 +1,42 @@
 <!doctype html><meta charset="utf-8"><title>PurrPace</title>
+<link rel="stylesheet" href="glass.css">
 <style>
 :root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC"}:root:lang(ja){--font:"Hiragino Sans","Segoe UI","Yu Gothic UI","Noto Sans CJK JP"}
 
-html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:13.5px/1.5 -apple-system,var(--font),sans-serif;color:#4b3f57;user-select:none;cursor:default}
-#b{position:absolute;inset:6px 12px 14px;background:#fffdfb;border:1.5px solid #d9cbe6;border-radius:18px;padding:11px 14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
-#t{position:absolute;width:13px;height:13px;background:#fffdfb;border:solid #d9cbe6;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.r{display:flex;gap:8px}button{flex:1;font:inherit;font-weight:600;border:0;border-radius:11px;padding:5px 6px;background:#efe8f5;color:#5d4a70;cursor:pointer}
-#y{background:#8a6aa8;color:#fff}button:active{transform:scale(.97)}
-</style><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div><i id="t"></i>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/20px ui-rounded,-apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
+#c{position:absolute;inset:0;width:100%;height:100%}
+#b{position:absolute;padding:17px 18px 15px;box-sizing:border-box;text-align:center}
+#s{font-weight:500;padding:0 4px;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}/* keep-all: Chinese breaks after a comma, not inside a phrase */.r{display:flex;gap:8px;margin-top:12px}button{flex:1;white-space:nowrap;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--edge);border-radius:16px;padding:5px 10px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
+#y{background:var(--fill);border-color:transparent;color:#fff;box-shadow:var(--lit)}#y:hover{background:var(--fill2)}button:active{transform:scale(.97)}
+</style><canvas id="c"></canvas><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div>
 <script>
-const $ = i => document.getElementById(i);
-pet.on('say', m => { $('s').textContent = m.text; $('y').textContent = m.yes; $('n').textContent = m.no; });
+const $ = i => document.getElementById(i), ROUND = 30, blurred = () => document.documentElement.dataset.glass === 'mac';
+let shape = '';
+pet.on('say', m => { // the window becomes as tall as the words need; main.js answers with "place"
+  $('s').textContent = pet.lang() === 'zh' ? m.text.replace(/ /g, '\u00a0') : m.text; $('y').textContent = m.yes; $('n').textContent = m.no; shape = '';
+  Object.assign($('b').style, {width: m.width + 'px', left: m.rim + 'px', top: m.rim + 'px'}); pet.send('fit', $('b').offsetHeight);
+});
+// A round speech bubble. Its soft little tail leaves the given side, centred at p.at, towards the pet.
+function outline(x, y, w, h, side, at) {
+  const p = new Path2D(), box = new Path2D(), r = Math.min(ROUND, h / 2); box.roundRect(x, y, w, h, r);
+  const [ox, oy, a] = side === 'below' ? [at, y + h, 0] : side === 'right' ? [x + w, at, -90] : [x, at, 90];
+  const tail = new Path2D('M17 -2V0C10 0 7 5 4.500 11Q0 19 -4.500 11C-7 5 -10 0 -17 0V-2Z');
+  const turn = new DOMMatrix().translate(ox, oy).rotate(a); p.addPath(box); p.addPath(tail, turn); return p;
+}
 pet.on('place', p => {
-  const s = $('t').style, down = p.side === 'below';
-  s.bottom = down ? '8px' : ''; s.top = down ? '' : '50px';
-  s.left = down ? Math.min(Math.max(p.at, 34), innerWidth - 46) + 'px' : p.side === 'left' ? '6px' : '';
-  s.right = p.side === 'right' ? '6px' : ''; s.transform = `rotate(${down ? 45 : p.side === 'left' ? 135 : -45}deg)`;
+  const k = JSON.stringify(p) + devicePixelRatio; if (k === shape) return; shape = k;
+  const c = $('c'), g = c.getContext('2d'), d = Math.max(2, devicePixelRatio), path = outline(p.rim, p.rim, p.w, p.h, p.side, p.at);
+  const W = p.w + 2 * p.rim, H = p.h + 2 * p.rim, clear = () => { c.width = W * d; c.height = H * d; g.scale(d, d); };
+  let mask = null; if (blurred()) { clear(); g.fill(path); mask = c.toDataURL(); }
+  clear();
+  g.save(); g.shadowColor = 'rgba(20,20,26,.3)'; g.shadowBlur = 11 * d; g.shadowOffsetY = 3 * d; g.fill(path); g.restore();
+  // the bright rim goes around box and tail as one: draw it wider, then empty the inside
+  g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 1.200; g.stroke(path);
+  g.globalCompositeOperation = 'destination-out'; g.fill(path);
+  g.globalCompositeOperation = 'source-over'; const v = g.createLinearGradient(p.rim, p.rim, p.rim + p.w * .3, p.rim + p.h);
+  const tone = blurred() ? [[250, 250, 251, .7], [230, 230, 233, .58], [216, 216, 220, .62]] : [[248, 248, 249, .97], [230, 230, 233, .95], [216, 216, 219, .95]]; // without a blur nearly solid
+  tone.forEach((t, i) => v.addColorStop(i / 2, `rgba(${t})`)); g.fillStyle = v; g.fill(path);
+  pet.send('shape', mask);
 });
 $('y').onclick = () => pet.send('answer', true); $('n').onclick = () => pet.send('answer', false);
 </script>
