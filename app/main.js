@@ -96,17 +96,17 @@ const SAY = {
   ended: () => ({text: t('sayEnded', ended), yes: t('endedYes'), no: t('no')}),
   hello: () => ({text: t('sayHello'), yes: t('helloYes'), no: t('no')}),
 };
-const RIM = 22, TAIL = 15; // RIM: room around the bubble for its shadow and its tail
+const RIM = 22, TAIL = 15, AIR = 10; // RIM: room around the bubble for its shadow and its tail. AIR: between the tail and the pet
 let BW = 0, BH = 100, cut; // the height follows the words
 let bubbleKind = null;
 let bubbleSide = null;
 function placeBubble() {
   bubbleSide = null; if (!bubble || !bubbleKind) return;
   const c = petBounds(), a = screen.getDisplayMatching(c).workArea, w = BW + 2 * RIM, h = BH + 2 * RIM, hx = c.x + c.width * .4;
-  let x = hx - RIM - BW * .4, y = c.y + c.height * .17 - TAIL - BH - RIM, side = 'below'; // over the head, the tail between the ears
+  let x = hx - RIM - BW * .4, y = c.y + c.height * .11 - AIR - TAIL - BH - RIM, side = 'below'; // over the ears
   if (y < a.y) { // no room above: beside the face, the tail towards the mouth
-    y = c.y + c.height * .42 - RIM - BH / 2; const left = c.x + c.width * .1 - TAIL - BW >= a.x;
-    x = left ? c.x + c.width * .1 - TAIL - BW - RIM : c.x + c.width * .68 + TAIL - RIM; side = left ? 'right' : 'left';
+    y = c.y + c.height * .42 - RIM - BH / 2; const left = c.x + c.width * .1 - AIR - TAIL - BW >= a.x;
+    x = left ? c.x + c.width * .1 - AIR - TAIL - BW - RIM : c.x + c.width * .68 + AIR + TAIL - RIM; side = left ? 'right' : 'left';
   }
   x = Math.round(Math.min(Math.max(x, a.x + 6 - RIM), a.x + a.width - BW - RIM - 6)); y = Math.round(Math.max(y, a.y));
   bubble.setBounds({x, y, width: w, height: h});
@@ -246,7 +246,7 @@ ipcMain.on('answer', (e, yes) => {
   else if (k) { tracker.answer(Date.now(), k, yes); const water = k === 'water'; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
-  say: v => { ended = 'Agentic System Design'; showBubble(v); }, move: ([x, y]) => win.setBounds({...win.getBounds(), x, y}),
+  say: v => { ended = 'Agentic System Design'; showBubble(v); }, size: v => setSize(v), move: ([x, y]) => win.setBounds({...win.getBounds(), x, y}),
   start: v => start(v), end, hold: v => hold(!!v),
   next: v => { state.lastTag = String(v); save(); },
   name: v => { state.name = String(v).trim().slice(0, 20); save(); hideBubble('name'); },
