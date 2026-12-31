@@ -6,7 +6,9 @@
 免费，Mac 和 Windows 都能用。
 
 <!-- video:start -->
-<img src="docs/cover-zh.jpg" width="100%" alt="戴金框眼镜的宠物在旁边看书，气泡写着：5 分钟没有动静，我先帮你结束了“学习”">
+
+https://github.com/user-attachments/assets/9b70b879-b0a6-4aa6-861b-d861743aa921
+
 <!-- video:end -->
 
 **[Mac 苹果芯片](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Apple-Silicon.dmg)** &nbsp;·&nbsp; **[Mac 英特尔](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Intel.dmg)** &nbsp;·&nbsp; **[Windows](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Windows-Setup.exe)**

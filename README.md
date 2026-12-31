@@ -6,7 +6,9 @@
 Free for Mac and Windows.
 
 <!-- video:start -->
-<img src="docs/cover-en.jpg" width="100%" alt="A pet in gold glasses reads beside you. A message says: nothing moved for 5 minutes, so I ended Study.">
+
+https://github.com/user-attachments/assets/a906c94e-8b42-42e7-aebc-c4e96cfb7f67
+
 <!-- video:end -->
 
 **[Mac, Apple silicon](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Apple-Silicon.dmg)** &nbsp;·&nbsp; **[Mac, Intel](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Mac-Intel.dmg)** &nbsp;·&nbsp; **[Windows](https://github.com/ywang1110/PurrPace/releases/latest/download/PurrPace-Windows-Setup.exe)**
