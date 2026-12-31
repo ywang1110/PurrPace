@@ -29,6 +29,8 @@ Add your own tags, and see where today and the past week went.
 
 ## Good company
 
+Your pet floats on top of your windows, right where you put it. Switch from your notes to your browser and it’s still there. Drag it to move it.
+
 Press Start and your pet puts on its glasses, opens a book and reads beside you. It stays quiet while you focus.
 
 <table>
