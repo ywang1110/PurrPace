@@ -1,5 +1,5 @@
 /* What the panel and the bubble are made of. Frosted glass: the window itself blurs what is behind it (main.js), and --veil keeps dark text readable on any desktop. */
-:root{color-scheme:light;--ink:#2c2d32;--soft:#3e4046;--edge:rgba(255,255,255,.75);--hair:rgba(30,30,36,.13);--glass:rgba(255,255,255,.5);--fill:#63646a;--fill2:#6f7076;--lit:inset 0 1px 0 rgba(255,255,255,.16),0 1px 3px rgba(40,42,50,.2);--veil:linear-gradient(168deg,#f4f4f5,#dededf 48%,#cbcbcd);--round:0px}
+:root{color-scheme:light;--ink:#2c2d32;--soft:#3e4046;--edge:rgba(255,255,255,.75);--hair:rgba(30,30,36,.13);--glass:rgba(255,255,255,.5);--fill:#54555b;--fill2:#606167;--lit:inset 0 1px 0 rgba(255,255,255,.16),0 1px 3px rgba(40,42,50,.2);--veil:linear-gradient(168deg,#f4f4f5,#dededf 48%,#cbcbcd);--round:0px}
 [data-glass=mac]{--veil:linear-gradient(168deg,rgba(250,250,251,.68),rgba(230,230,233,.57) 48%,rgba(214,214,218,.62));--round:10px}
 [data-glass=win]{--veil:linear-gradient(168deg,rgba(250,250,251,.76),rgba(226,226,229,.66) 48%,rgba(208,208,212,.68));--round:8px}
 @media(prefers-reduced-transparency:reduce){:root{--veil:linear-gradient(168deg,#f4f4f5,#dededf 48%,#cbcbcd)}}
