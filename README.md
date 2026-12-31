@@ -2,7 +2,7 @@
 
 # PurrPace: Desktop Pet & Study Timer
 
-**A 3D desktop pet that keeps you company while you work or study, and keeps track of your time.**<br>
+**A 3D desktop pet that keeps you company while you work or study, and logs every session.**<br>
 Free for Mac and Windows.
 
 <!-- video:start -->
@@ -25,9 +25,20 @@ PurrPace notices. After 5 minutes without the mouse or keyboard, it ends the ses
 
 Taking a call? Press Pause. Nothing counts until you come back and press Resume.
 
+## Every session, on the record
+
+Work in sessions, the way you would with a Pomodoro timer. Each one starts from zero, and at 50 minutes your pet asks you to take a break.
+
+Unlike a Pomodoro timer, there’s no fixed length. Stop at 25 minutes, or keep going when it’s going well.
+
 <img src="docs/today-en.jpg" width="100%" alt="The Today panel shows this session, today's total, time per tag and the last seven days">
 
-Every session is saved. Add your own tags, and see where today and the past week went.
+Right-click your pet and choose **Today's time and settings** to see:
+
+- each session, with its start, end and length
+- your total for the day
+- time per tag, including tags you add yourself
+- the last 7 days, day by day
 
 ## Good company
 
