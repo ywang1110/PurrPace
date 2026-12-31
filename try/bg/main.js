@@ -1,0 +1,4 @@
+const {app, BrowserWindow, screen} = require('electron'), fs = require('fs'), f = process.argv.at(-1);
+const B = {black: '#000', white: '#fff', color: 'conic-gradient(from 40deg,#ff4d3d,#ffd400,#13c26b,#1184ff,#a33cff,#ff4d3d)', grey: 'linear-gradient(150deg,#c9c9ca,#8d8d8f)'};
+app.whenReady().then(() => { const w = new BrowserWindow({...screen.getPrimaryDisplay().bounds, frame: false}); w.loadURL('data:text/html,<meta charset=utf-8><body style="margin:0;height:100vh;overflow:hidden;font:15px/1.5 monospace"></body>');
+  let was; setInterval(() => { const b = fs.readFileSync(f, 'utf8'); if (b === was) return; was = b; w.webContents.executeJavaScript(`document.body.style.background=${JSON.stringify(B[b] || '#1e1e24')};document.body.style.color='#d8e07a';document.body.innerHTML=${b === 'code' ? '("const answer = nums.map((n, i) => target - n); <b style=color:#ff6b9d>return</b> seen.get(answer) ?? <b style=color:white>null</b>; ").repeat(120)' : '""'}`); }, 200); });

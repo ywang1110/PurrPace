@@ -1,35 +1,36 @@
-name: Try the clock
+name: Try
 on: {push: {branches: [try-clock]}}
 permissions: {contents: read}
 jobs:
-  glass:
-    runs-on: macos-26-intel
-    steps:
-      - uses: actions/checkout@v5
-      - run: |
-          bash glass/build.sh; shasum -a 256 app/glass.node; base64 -i app/glass.node | fold -w 3000 | sed 's/^/IMG:node:/'
-      - uses: actions/upload-artifact@v4
-        with: {name: glass, path: app/glass.node}
-  mac:
-    needs: glass
-    strategy: {fail-fast: false, matrix: {include: [{os: macos-15-intel, a: x64, m: '13 11 12 5 6'}, {os: macos-26-intel, a: x64, m: ''}]}}
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-14, v: hud}
+          - {os: macos-14, v: under-window}
+          - {os: macos-14, v: popover}
+          - {os: macos-15-intel, v: hud}
+          - {os: windows-latest, v: acrylic}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: {node-version: 22}
-      - uses: actions/download-artifact@v5
-        with: {name: glass, path: app}
-      - run: npm ci && npm test
-      - run: npm run dist -- --mac dir --${{ matrix.a }}
-      - run: |
-          A=$(ls -d dist/mac*/PurrPace.app); codesign --verify --deep --strict "$A"; find "$A" -name '*.node'
-          sw_vers -productVersion
-          osascript -e "tell application \"System Events\" to set picture of every desktop to \"$PWD/ci/wall.png\"" || true
-          echo "RT before: $(defaults read com.apple.universalaccess reduceTransparency 2>&1)"
-          defaults write com.apple.universalaccess reduceTransparency -bool false || sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
-          echo "RT after: $(defaults read com.apple.universalaccess reduceTransparency 2>&1)"; killall Dock SystemUIServer || true; sleep 4
-          B="$A/Contents/MacOS/PurrPace"; node ci/look.js "$B" light || true
-          for v in ${{ matrix.m }}; do PV=$v node ci/look.js "$B" light$v || true; done
-          osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'; sleep 2; node ci/look.js "$B" dark || true
+      - run: npm ci && node node_modules/electron/install.js
+      - name: mac
+        if: runner.os == 'macOS'
+        run: |
+          sw_vers; defaults write com.apple.universalaccess reduceTransparency -bool false || sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
+          sed -i '' "s/vibrancy: 'hud'/vibrancy: '${{ matrix.v }}'/" app/main.js
+          node try/shots.js node_modules/electron/dist/Electron.app/Contents/MacOS/Electron app out zh black,white,color,code,grey
+          for f in out/*.png; do sips -Z 1000 -s format jpeg -s formatOptions 55 $f --out ${f%.png}.jpg >/dev/null; echo "IMG $(basename $f .png) $(base64 -i ${f%.png}.jpg | tr -d '\n')"; done
+      - name: win
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          [Environment]::OSVersion.Version
+          node try/shots.js node_modules/electron/dist/electron.exe app out zh black,white,color,code,grey
+          Add-Type -AssemblyName System.Drawing
+          Get-ChildItem out/*.png | % { $j = $_.FullName -replace 'png$','jpg'; $i=[Drawing.Image]::FromFile($_.FullName); $i.Save($j,[Drawing.Imaging.ImageFormat]::Jpeg); "IMG $($_.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($j)))" }

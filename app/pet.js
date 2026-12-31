@@ -33,7 +33,7 @@ function fidget() { // while you concentrate, only the tail and a little of the 
   const small = !quiet && clips.wag ? 'wag' : 'idle';
   if (now) schedule(); else if (!quiet && Math.random() < .25) play(); else if (clips[small]) show(small); else schedule();
 }
-function hide(v) { v.style.visibility = 'hidden'; v.pause(); v.currentTime = 0; }
+function hide(v) { if (v === clips.drink) lap(null); v.style.visibility = 'hidden'; v.pause(); v.currentTime = 0; }
 function stop() {
   clearTimeout(freeze); zzz(false); after = null;
   if (now) { const v = now; now = null; rest.style.visibility = 'visible'; hide(v); }
@@ -44,7 +44,7 @@ function show(name) {
   const before = now, v = now = clips[name];
   v.currentTime = 0;
   v.requestVideoFrameCallback(() => {
-    if (now === v) { v.style.visibility = 'visible'; rest.style.visibility = 'hidden'; }
+    if (now === v) { v.style.visibility = 'visible'; rest.style.visibility = 'hidden'; if (name === 'drink') lap(v.currentTime); }
     if (before && before !== v) hide(before); // the old clip stays until the new one has a frame
   });
   v.play().catch(stop);
@@ -93,15 +93,15 @@ pet.on('timer', ({on, held}) => {
 pet.onSleep(on => { frozen = on; if (on) { napping = false; pet.send('woke'); } purr(false); stop(); }); // screen locked
 
 // ---- sounds ----
-const audio = new AudioContext(), master = audio.createGain(), sounds = {}, groups = {meow: [1, 2, 3, 4, 5, 6].map(i => 'meow' + i), call: ['call'], purr: ['purr']};
+const audio = new AudioContext(), master = audio.createGain(), sounds = {}, groups = {meow: [1, 2, 3, 4, 5, 6].map(i => 'meow' + i), call: ['call'], purr: ['purr'], lap: ['lap']};
 master.gain.value = 0; master.connect(audio.destination);
 for (const n of Object.values(groups).flat()) audio.decodeAudioData(pet.file(`sounds/${n}.ogg`).slice().buffer).then(b => { sounds[n] = b; });
-let voice = null, lastMeow = '', purring = null, idleAudio;
-const rested = () => { clearTimeout(idleAudio); idleAudio = setTimeout(() => { if (!voice && !purring) audio.suspend(); }, 3000); }; // no audio thread while quiet
-function source(name, gain, rate, loop) {
+let voice = null, lastMeow = '', purring = null, lapping = null, idleAudio;
+const rested = () => { clearTimeout(idleAudio); idleAudio = setTimeout(() => { if (!voice && !purring && !lapping) audio.suspend(); }, 3000); }; // no audio thread while quiet
+function source(name, gain, rate, loop, wait = 0) {
   clearTimeout(idleAudio); audio.resume();
   const s = audio.createBufferSource(), g = audio.createGain();
-  s.buffer = sounds[name]; s.loop = !!loop; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g).connect(master); s.start();
+  s.buffer = sounds[name]; s.loop = !!loop; s.playbackRate.value = rate; g.gain.value = gain; s.connect(g).connect(master); s.start(audio.currentTime + wait);
   return {s, g};
 }
 function say(group) {
@@ -117,7 +117,13 @@ function purr(on, gain = .9) {
     p.s.stop(audio.currentTime + 1.2); p.s.onended = rested;
   }
 }
-pet.on('volume', v => { master.gain.value = v; if (!v) purr(false); });
+function lap(at) { // six soft laps; lap.ogg starts one second into the drinking clip. at: where the clip is now, null when it is gone
+  if (lapping) { const l = lapping; lapping = null; l.s.onended = null; l.s.stop(); rested(); }
+  if (at === null || !master.gain.value || !sounds.lap) return;
+  const l = lapping = source('lap', .8, 1, false, Math.max(1 - at, 0));
+  l.s.onended = () => { if (lapping === l) lapping = null; rested(); };
+}
+pet.on('volume', v => { master.gain.value = v; if (!v) { purr(false); lap(null); } });
 audio.suspend();
 
 // ---- toys: a feather wand near the head, a comb on the body ----
