@@ -20,10 +20,10 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           defaults write com.apple.universalaccess reduceTransparency -bool false || true
+          bash glass/build.sh; echo "NODE $(base64 -i app/glass.node | tr -d '\n')"
           E=node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
           node try/bubbles.js $E app out
-          node try/shots.js $E app pan zh black,color,code,grey
-          for f in pan/*.png; do sips -c 840 520 --cropOffset 64 700 -s format jpeg -s formatOptions 85 $f --out ${f%.png}.jpg >/dev/null; echo "IMG panel-$(basename $f .png) $(base64 -i ${f%.png}.jpg | tr -d '\n')"; done
+          for n in right left; do sips -Z 1300 -s format jpeg out/zh-side-$n.png --out m.jpg >/dev/null; echo "IMG full-$n $(base64 -i m.jpg | tr -d '\n')"; done
           sips -Z 1300 -s format jpeg out/menu.png --out m.jpg >/dev/null; echo "IMG menufull $(base64 -i m.jpg | tr -d '\n')"
           for f in out/*.png; do sips -c 560 620 --cropOffset 170 720 -s format jpeg -s formatOptions 80 $f --out ${f%.png}.jpg >/dev/null; echo "IMG $(basename $f .png) $(base64 -i ${f%.png}.jpg | tr -d '\n')"; done
           node test/smoke.js $E shots app

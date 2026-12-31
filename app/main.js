@@ -96,21 +96,32 @@ const SAY = {
   ended: () => ({text: t('sayEnded', ended), yes: t('endedYes'), no: t('no')}),
   hello: () => ({text: t('sayHello'), yes: t('helloYes'), no: t('no')}),
 };
-const RIM = mac ? 0 : 8; // on a Mac the window is the bubble; elsewhere the page draws it, with room for its shadow
-let BW = 0, BH = 100; // the height follows the words
+const RIM = 22, TAIL = 15; // RIM: room around the bubble for its shadow and its tail
+let BW = 0, BH = 100, cut; // the height follows the words
 let bubbleKind = null;
 let bubbleSide = null;
 function placeBubble() {
   bubbleSide = null; if (!bubble || !bubbleKind) return;
-  const c = petBounds(), a = screen.getDisplayMatching(c).workArea;
-  let x = c.x + c.width * .42 - BW / 2, y = c.y + c.height * .1 - BH - 8 + RIM, side = 'below'; // over the head
-  if (y < a.y) { y = c.y + c.height * .2; const left = c.x - BW >= a.x; x = left ? c.x - BW + RIM : c.x + c.width - RIM; side = left ? 'right' : 'left'; }
-  x = Math.min(Math.max(x, a.x + 4), a.x + a.width - BW - 4);
-  bubble.setBounds({x: Math.round(x), y: Math.round(y), width: BW, height: BH});
+  const c = petBounds(), a = screen.getDisplayMatching(c).workArea, w = BW + 2 * RIM, h = BH + 2 * RIM, hx = c.x + c.width * .4;
+  let x = hx - RIM - BW * .4, y = c.y + c.height * .17 - TAIL - BH - RIM, side = 'below'; // over the head, the tail between the ears
+  if (y < a.y) { // no room above: beside the face, the tail towards the mouth
+    y = c.y + c.height * .42 - RIM - BH / 2; const left = c.x + c.width * .1 - TAIL - BW >= a.x;
+    x = left ? c.x + c.width * .1 - TAIL - BW - RIM : c.x + c.width * .68 + TAIL - RIM; side = left ? 'right' : 'left';
+  }
+  x = Math.round(Math.min(Math.max(x, a.x + 6 - RIM), a.x + a.width - BW - RIM - 6)); y = Math.round(Math.max(y, a.y));
+  bubble.setBounds({x, y, width: w, height: h});
   bubbleSide = side;
+  const at = side === 'below' ? Math.min(Math.max(hx - x, RIM + 48), RIM + BW - 48) : Math.min(Math.max(c.y + c.height * .42 - y, RIM + 46), RIM + BH - 46);
+  bubble.webContents.send('place', {side, at: Math.round(at), w: BW, h: BH, rim: RIM});
 }
-function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, width: BW - 2 * RIM, ...SAY[kind]()}); }
-ipcMain.on('fit', (e, h) => { if (!bubbleKind) return; BH = Math.ceil(h) + 2 * RIM; placeBubble(); bubble.showInactive(); placeDial(); });
+function frost(mask) { // the blur, cut to the outline that the page has drawn; if it cannot load, the page's own light veil is left
+  if (!mac || !mask) return;
+  try { if (!cut) { const m = {exports: {}}; process.dlopen(m, path.join(__dirname, 'glass.node').replace('app.asar' + path.sep, 'app.asar.unpacked' + path.sep)); cut = m.exports.cut; } cut(bubble.getNativeWindowHandle(), Buffer.from(mask.split(',')[1], 'base64')); }
+  catch (e) { console.error('no glass:', e.message); }
+}
+function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, width: BW, rim: RIM, ...SAY[kind]()}); }
+ipcMain.on('fit', (e, h) => { if (!bubbleKind) return; BH = Math.ceil(h); placeBubble(); });
+ipcMain.on('shape', (e, mask) => { if (!bubbleKind) return; frost(mask); if (!bubble.isVisible()) bubble.showInactive(); placeDial(); });
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
 function remind(kind) { showBubble(kind); play(kind === 'water' ? 'drink' : 'wave', kind === 'water' ? undefined : 'call'); } // no meowing about water
 
@@ -166,7 +177,7 @@ function setSound(name) { state.sound = name; win.webContents.send('volume', VOL
 // The user's choice, or the language of the system. --lang=fr stands in for the system.
 function pickLang() {
   lang = state.lang !== 'auto' ? state.lang : i18n.choose([app.commandLine.getSwitchValue('lang'), ...app.getPreferredSystemLanguages()].filter(Boolean));
-  BW = (lang === 'zh' ? 248 : 276) + 2 * RIM; // the other languages need longer sentences
+  BW = lang === 'zh' ? 256 : 290; // the other languages need longer sentences
 }
 function setLang(v) {
   const untouched = !tracker.tag && !Object.values(tracker.days).some(d => Object.keys(d.tags).length) && String(tracker.settings.tags) === String(t('tags'));
@@ -211,13 +222,13 @@ function create() {
   win.loadFile(path.join(__dirname, 'pet.html'));
   win.once('ready-to-show', () => win.showInactive());
   const follow = () => { placeBubble(); placeDial(); }; win.on('move', follow); win.on('resize', follow);
-  const float = (width, height, page, look = {}, glass = '') => { // a small window that never takes focus
+  const float = (width, height, page, glass = '') => { // a small window that never takes focus
     const w = new BrowserWindow({width, height, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
-      fullscreenable: false, focusable: false, show: false, ...look, webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang, '--purr-glass=' + glass], sandbox: false, spellcheck: false}});
+      fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang, '--purr-glass=' + glass], sandbox: false, spellcheck: false}});
     if (mac) w.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
     w.loadFile(path.join(__dirname, page)); return w;
   };
-  bubble = float(BW, BH, 'bubble.html', ...mac ? [{transparent: false, backgroundColor: '#00000000', hasShadow: true, vibrancy: 'hud', visualEffectState: 'active'}, 'mac'] : [{}, 'clear']); dial = float(DIAL, DIAL, 'clock.html');
+  bubble = float(BW, BH, 'bubble.html', mac ? 'mac' : ''); dial = float(DIAL, DIAL, 'clock.html');
   bubble.webContents.once('did-finish-load', () => setTimeout(() => { if (bubbleKind) return; if (!state.name) showBubble('name'); else if (!tracker.tag) showBubble('hello'); }, 6000));
 }
 
@@ -235,7 +246,7 @@ ipcMain.on('answer', (e, yes) => {
   else if (k) { tracker.answer(Date.now(), k, yes); const water = k === 'water'; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
-  say: v => { ended = 'Agentic System Design'; showBubble(v); },
+  say: v => { ended = 'Agentic System Design'; showBubble(v); }, move: ([x, y]) => win.setBounds({...win.getBounds(), x, y}),
   start: v => start(v), end, hold: v => hold(!!v),
   next: v => { state.lastTag = String(v); save(); },
   name: v => { state.name = String(v).trim().slice(0, 20); save(); hideBubble('name'); },

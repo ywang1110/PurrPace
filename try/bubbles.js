@@ -18,5 +18,6 @@ const edit = (what, value) => ev('bubble.html', `pet.send("edit", ${JSON.stringi
         const o = await ev('bubble.html', '[innerWidth, innerHeight, b.offsetHeight, Math.max(n.scrollWidth - n.clientWidth, y.scrollWidth - y.clientWidth), n.offsetHeight, y.offsetHeight].join()'); console.log('FIT', l, k, 'w,h,card h,btn overflow,btn heights', o);
         if (l === 'zh' || k === 'ended') await shot(`${l}-${k}`); } }
     for (const b of ['black', 'white', 'color', 'code']) { fs.writeFileSync(bgf, b); await wait(700); if (!linux) await shot('zh-ended-' + b); }
+    fs.writeFileSync(bgf, 'code'); for (const [n, x, y] of [['right', 100, 30], ['left', px, 30]]) { await edit('move', [x, y]); await edit('say', 'stand'); await wait(600); await shot('zh-side-' + n); }
     if (!linux) { ev('pet.html', 'pet.send("menu")').catch(() => {}); await wait(1500); await shot('menu'); }
   } finally { app.kill('SIGKILL'); bg.kill('SIGKILL'); } process.exit(0); })().catch(e => { console.error(e); process.exit(1); });
