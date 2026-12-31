@@ -10,9 +10,9 @@ function draw() {
   $('sub').textContent = seg ? pet.t('subRunning', tag, held, clock(today.tagged)) : pet.t('subIdle', dur(today.total));
   const s = JSON.stringify([tag, held, next, settings.tags, editing]); // leave the buttons alone while only numbers change
   if (s !== sig) {
-    sig = s; $('tags').classList.toggle('edit', editing); $('ed').textContent = pet.t(editing ? 'done' : 'deleteTags');
+    sig = s; $('tags').classList.toggle('edit', editing); $('add').hidden = !editing && settings.tags.length > 0; $('ed').textContent = pet.t(editing ? 'done' : 'editTags');
     $('chips').replaceChildren(...settings.tags.map(n => { const b = el('button', editing ? '' : n === tag ? 'on' : !tag && n === next ? 'pick' : '', n); b.setAttribute('aria-pressed', n === (tag || next)); b.onclick = () => editing ? edit('removeTag', n) : edit(tag ? 'start' : 'next', n); return b; }));
-    $('go').className = tag ? 'stop' : 'on'; $('go').textContent = tag ? `■ ${pet.t('endTag', tag)}` : `▶ ${pet.t('start', next || '')}`; $('go').disabled = !tag && !next;
+    $('go').className = tag ? '' : 'on'; $('go').textContent = tag ? `■ ${pet.t('endTag', tag)}` : `▶ ${pet.t('start', next || '')}`; $('go').disabled = !tag && !next;
     $('hold').hidden = !tag; $('hold').className = held ? 'on' : ''; $('hold').textContent = held ? '▶ ' + pet.t('resume') : '⏸︎ ' + pet.t('pause');
   }
   if (document.activeElement !== $('pet')) $('pet').value = data.name;
@@ -21,7 +21,7 @@ function draw() {
   const rows = Object.entries(today.tags).filter(r => r[1] >= 60).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
   $('bars').replaceChildren(...(rows.length ? rows.map(([n, v]) => { const d = el('div', 'bar'), i = el('i'), b = el('b'); b.style.width = v / max * 100 + '%'; i.append(b); d.append(el('span', '', n), el('span', 'num', dur(v)), i); return d; }) : [el('div', 'soft', pet.t('empty', data.name))]));
   const wm = Math.max(1, ...week.map(d => d.tagged));
-  $('week').replaceChildren(...week.map((d, i) => { const c = el('div', d.tagged < 60 ? 'z' : ''), h = el('div', 'c'), b = el('b'); b.style.height = d.tagged / wm * 100 + '%'; h.append(b); c.title = dur(d.tagged); const t = new Date(d.day + 'T12:00'); c.append(el('div', 'num', d.tagged < 60 ? '–' : (d.tagged / 3600).toLocaleString(pet.lang(), {minimumFractionDigits: 1, maximumFractionDigits: 1}) + 'h'), h, el('div', 'soft', i === 6 ? pet.t('today') : t.toLocaleDateString(pet.lang(), {weekday: 'short'}))); return c; }));
+  $('week').replaceChildren(...week.map((d, i) => { const c = el('div', i === 6 ? 'now' : ''), h = el('div', 'c'), b = el('b'); b.style.height = d.tagged / wm * 100 + '%'; h.append(b); c.title = dur(d.tagged); const t = new Date(d.day + 'T12:00'); c.append(el('div', 'num', d.tagged < 60 ? '–' : (d.tagged / 3600).toLocaleString(pet.lang(), {minimumFractionDigits: 1, maximumFractionDigits: 1}) + 'h'), h, el('div', 'soft', i === 6 ? pet.t('today') : t.toLocaleDateString(pet.lang(), {weekday: 'short'}))); return c; }));
   for (const k of ['stand', 'water']) { $(k).checked = settings[k].on; if (document.activeElement !== $(k + 'm')) $(k + 'm').value = settings[k].min; }
   $('sc').textContent = pet.t('times', today.stand); $('wc').textContent = pet.t('times', today.water); $('login').checked = data.login;
   if (document.activeElement !== $('lang')) $('lang').value = data.lang;

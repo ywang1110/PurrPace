@@ -53,6 +53,8 @@ function shot(name) {
     if (later) await until('it switches to ' + l, () => evaluate('bubble.html', `pet.t("later") === "${later}" && document.documentElement.lang === "${l}"`));
   }
   await evaluate('bubble.html', 'pet.send("answer", false)');
+  await evaluate('bubble.html', 'pet.send("edit", {what: "start", value: ""})'); // starting nothing opens the panel
+  await until('the panel shows the time on its glass', () => evaluate('panel.html', `document.documentElement.dataset.glass === "${process.platform === 'darwin' ? 'mac' : 'win'}" && /\\d:\\d\\d/.test(sum.textContent)`)); shot('panel');
   await until('the time is saved', () => fs.existsSync(path.join(home, 'time.json')));
   assert.strictEqual(app.exitCode, null);
   console.log('all good'); app.kill(); process.exit(0);

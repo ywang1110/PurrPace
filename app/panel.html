@@ -2,34 +2,45 @@
 <style>
 :root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC"}:root:lang(ja){--font:"Hiragino Sans","Segoe UI","Yu Gothic UI","Noto Sans CJK JP"}
 
-:root{--ink:#3f3549;--soft:#7a6d86;--line:#e8dff0;--fill:#8a6aa8;--pale:#efe8f5;--bg:#fbf8fd;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--ink:#f0eaf5;--soft:#b3a6c0;--line:#43394d;--fill:#b596d2;--pale:#382f42;--bg:#241e2a;--card:#2d2634}}
-*{box-sizing:border-box}body{margin:0;padding:20px 20px 26px;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,var(--font),sans-serif;user-select:none}
-#pet{font-weight:600;font-size:16px;color:var(--fill);background:none;border:1px solid transparent;border-radius:9px;padding:3px 8px;margin:0 0 0 -9px;flex:1;min-width:0}.top{display:flex;align-items:center;gap:10px;margin:-6px 0 6px}#world{display:flex;align-items:center;gap:5px;color:var(--fill);border:1px solid var(--line);background:var(--card);border-radius:10px;padding:3px 4px 3px 8px;flex:none}#world svg{width:15px;fill:none;stroke:currentColor;stroke-width:1.7}#lang{font:inherit;font-size:13px;color:var(--ink);background:var(--card);border:0;outline:0;max-width:125px;cursor:pointer}#world:focus-within{outline:2px solid var(--fill);outline-offset:1px}#pet:hover,#pet:focus{border-color:var(--line);background:var(--card)}
-h1{font-size:30px;line-height:1.2;margin:0;font-weight:700;font-variant-numeric:tabular-nums}h2{font-size:14px;margin:24px 0 8px}
+/* Frosted glass: the window itself blurs what is behind it (main.js), and --veil keeps dark text readable on any desktop. */
+:root{color-scheme:light;--ink:#1f2023;--soft:#35363a;--edge:rgba(255,255,255,.75);--hair:rgba(30,30,36,.13);--glass:rgba(255,255,255,.5);--fill:#35363b;--veil:linear-gradient(168deg,#f4f4f5,#dededf 48%,#cbcbcd);--round:0px}
+[data-glass=mac]{--veil:linear-gradient(168deg,rgba(250,250,251,.66),rgba(226,226,229,.5) 48%,rgba(204,204,208,.52));--round:10px}
+[data-glass=win]{--veil:linear-gradient(168deg,rgba(250,250,251,.76),rgba(226,226,229,.66) 48%,rgba(208,208,212,.68));--round:8px}
+@media(prefers-reduced-transparency:reduce){:root{--veil:linear-gradient(168deg,#f4f4f5,#dededf 48%,#cbcbcd)}}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;flex-direction:column;color:var(--ink);font:14px/1.5 -apple-system,var(--font),sans-serif;user-select:none;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--veil)}body::after{content:"";position:fixed;inset:0;z-index:9;border:1px solid var(--edge);border-radius:var(--round);pointer-events:none}
+.top{flex:none;display:flex;align-items:center;gap:8px;height:48px;padding:0 20px;-webkit-app-region:drag}[data-glass=mac] .top{padding-left:76px}[data-glass=win] .top{padding-right:calc(100vw - env(titlebar-area-width,100vw) + 6px)}
+.top>*{-webkit-app-region:no-drag}#pet{font-weight:600;color:var(--ink);background:none;border:1px solid transparent;border-radius:9px;padding:3px 8px;margin-left:-9px;width:130px;min-width:0;text-overflow:ellipsis}[data-glass=mac] #pet{margin-left:0}#pet::placeholder,#name::placeholder{color:var(--soft)}#pet:hover,#pet:focus{border-color:var(--edge);background:var(--glass)}
+#world{display:flex;align-items:center;gap:5px;margin-left:auto;color:var(--soft);border-radius:9px;padding:3px 4px 3px 8px;min-width:0}#world:hover{background:var(--glass)}#world svg{width:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}#lang{font:inherit;font-size:13px;color:var(--soft);background:none;border:0;outline:0;min-width:0;max-width:125px;cursor:pointer}#lang option{color:var(--ink);background:#f4f4f5}#world:focus-within{outline:2px solid var(--fill);outline-offset:1px}
+main{flex:1;overflow:auto;padding:12px 32px 34px;scrollbar-width:thin;scrollbar-color:rgba(30,30,36,.28) transparent}
+h1{font-size:50px;line-height:1.1;margin:0 0 4px -2px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}h2{font-size:14px;font-weight:600;margin:32px 0 10px}
 .soft{color:var(--soft);font-size:13px}.chips{display:flex;flex-wrap:wrap;gap:7px}
-button,input{font:inherit;color:inherit}button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 11px;cursor:pointer}
+button,input{font:inherit;color:inherit}button{border:1px solid var(--edge);background:var(--glass);border-radius:10px;padding:4px 11px;cursor:pointer;box-shadow:0 0 0 .5px var(--hair)}button:hover{background:rgba(255,255,255,.72)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--fill);outline-offset:2px}
-button.on{background:var(--fill);border-color:var(--fill);color:var(--bg);font-weight:600}button.pick{border-color:var(--fill);color:var(--fill)}[hidden]{display:none!important}.two{display:flex;gap:7px;margin-top:11px}#go,#hold{flex:1;padding:9px;font-weight:600}#go.stop{background:var(--card);border-color:var(--fill);color:var(--fill)}.edit .chips button::after{content:" ×";color:var(--soft)}
-.link{border:0;background:none;padding:0;color:var(--fill);font-size:13px}.head{display:flex;justify-content:space-between;align-items:baseline}
-form{display:flex;gap:7px;margin-top:9px}form input{flex:1;min-width:0}input[type=text],input[type=number]{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 10px}
-.bar{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:9px 0}.bar i{grid-column:1/3;height:7px;border-radius:4px;background:var(--pale);overflow:hidden}.bar i b{display:block;height:100%;border-radius:4px;background:var(--fill)}
-#log{max-height:150px;overflow:auto}#log div{display:flex;gap:10px;padding:3px 0}#log b{margin-left:auto;font-weight:600}
-.num{font-variant-numeric:tabular-nums}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:12px}
-.week .c{height:74px;display:flex;align-items:flex-end}.week .c b{width:100%;border-radius:4px 4px 0 0;background:var(--fill);min-height:2px}.week .z b{background:var(--line)}
-.row{display:flex;align-items:center;gap:8px;padding:7px 0}.row .num{margin-left:auto}.row input[type=number]{width:62px}input[type=checkbox]{accent-color:var(--fill);width:16px;height:16px;margin:0}
+button.on,button.on:hover{background:var(--fill);border-color:var(--fill);color:#fff;font-weight:600}button.pick{background:rgba(255,255,255,.85);box-shadow:0 0 0 1.5px var(--fill);font-weight:600}[hidden]{display:none!important}.two{display:flex;gap:8px;margin-top:20px}#go,#hold{flex:1;min-width:0;padding:9px;font-weight:600;border-radius:12px}#go:disabled{opacity:.5;cursor:default}.edit .chips button::after{content:" ×";color:var(--soft)}
+.link,.link:hover{border:0;background:none;box-shadow:none;padding:0;color:var(--soft);font-size:13px}.link:hover{color:var(--ink)}.head{display:flex;justify-content:space-between;align-items:baseline}
+form{display:flex;gap:7px;margin-top:10px}form input{flex:1;min-width:0}main input[type=text],main input[type=number]{border:1px solid var(--edge);background:var(--glass);border-radius:10px;padding:4px 10px;box-shadow:0 0 0 .5px var(--hair)}
+.bar{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:10px 0}.bar i{grid-column:1/3;height:6px;border-radius:3px;background:rgba(255,255,255,.55);box-shadow:0 0 0 .5px var(--hair);overflow:hidden}.bar i b{display:block;height:100%;border-radius:3px;background:var(--fill)}
+#log{max-height:168px;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(30,30,36,.28) transparent}#log div{display:grid;grid-template-columns:92px 1fr auto;gap:10px;padding:4px 0;align-items:baseline}#log span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#log b{font-weight:600}
+.num{font-variant-numeric:tabular-nums}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:9px;text-align:center;font-size:12px}.week .soft{font-size:12px;white-space:nowrap}
+.week .c{height:78px;margin:4px 0;display:flex;align-items:flex-end}.week .c b{width:100%;border-radius:5px 5px 0 0;background:rgba(255,255,255,.74);box-shadow:0 0 0 .5px var(--hair);min-height:2px}.week .now .c b{background:var(--fill)}.week .now .soft{color:var(--ink);font-weight:600}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0}.row .num{margin-left:auto;white-space:nowrap}.row input[type=number]{width:62px}input[type=checkbox]{accent-color:var(--fill);width:16px;height:16px;margin:0;flex:none}
+#about{margin:22px 0 0;padding-top:18px;border-top:1px solid var(--hair);font-size:12px}
 </style>
-<div class="top"><input id="pet" maxlength="20" data-placeholder="namePlaceholder" data-label="nameLabel"><label id="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><select id="lang" data-label="language"></select></label></div><h1 id="sum"></h1><div class="soft" id="sub"></div>
-<div id="tags"><div class="head"><h2 data-t="doing"></h2><button class="link" id="ed"></button></div><div class="chips" id="chips"></div>
+<div class="top"><input id="pet" maxlength="20" data-placeholder="namePlaceholder" data-label="nameLabel"><label id="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><select id="lang" data-label="language"></select></label></div>
+<main>
+<h1 id="sum"></h1><div class="soft" id="sub"></div>
 <div class="two"><button id="hold"></button><button id="go"></button></div>
+<div id="tags"><div class="head"><h2 data-t="doing"></h2><button class="link" id="ed"></button></div><div class="chips" id="chips"></div>
 <form id="add"><input type="text" id="name" maxlength="40" data-placeholder="newTag" data-label="newTagLabel"><button data-t="add"></button></form></div>
 <div id="past"><h2 data-t="stretches"></h2><div id="log"></div></div>
-<h2 data-t="perTag"></h2><div id="bars"></div>
 <h2 data-t="week"></h2><div class="week" id="week"></div>
+<h2 data-t="perTag"></h2><div id="bars"></div>
 <h2 data-t="reminders"></h2>
 <label class="row"><input type="checkbox" id="stand"><span data-t="every"></span><input type="number" id="standm" min="5" max="240" step="5" data-label="standLabel"><span data-t="standAfter"></span><span class="soft num" id="sc"></span></label>
 <label class="row"><input type="checkbox" id="water"><span data-t="every"></span><input type="number" id="waterm" min="5" max="240" step="5" data-label="waterLabel"><span data-t="waterAfter"></span><span class="soft num" id="wc"></span></label>
 <div class="row"><button id="drink" data-t="drankNow"></button></div>
 <label class="row"><input type="checkbox" id="login"><span data-t="login"></span></label>
-<p class="soft" data-t="about"></p>
+<p class="soft" id="about" data-t="about"></p>
+</main>
 <script src="panel.js"></script>

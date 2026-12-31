@@ -1,6 +1,6 @@
 // PurrPace desktop pet: a transparent always-on-top window that plays pre-rendered clips.
-const {app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, powerMonitor, screen, session} = require('electron');
-const fs = require('fs'), path = require('path');
+const {app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, nativeTheme, powerMonitor, screen, session} = require('electron');
+const fs = require('fs'), os = require('os'), path = require('path');
 const {Tracker} = require('./tracker.js'), i18n = require('./i18n.js');
 let lang = 'en';
 const t = (key, ...args) => i18n.say(lang, key, ...args), named = id => t('names')[id];
@@ -141,11 +141,20 @@ function watchDial() { // runs only while the clock is shown
   setTimeout(watchDial, 150);
 }
 
+// The panel is frosted glass where the system can blur what is behind a window: every Mac, and Windows 11 from 22H2 on.
+const glass = mac ? 'mac' : windows && +os.release().split('.')[2] >= 22621 ? 'win' : 'none';
+const GLASS = {
+  mac: {titleBarStyle: 'hidden', trafficLightPosition: {x: 18, y: 17}, vibrancy: 'hud', visualEffectState: 'active', backgroundColor: '#00000000'},
+  win: {titleBarStyle: 'hidden', titleBarOverlay: {color: '#00000000', symbolColor: '#1f2023', height: 46}, backgroundMaterial: 'acrylic', backgroundColor: '#00000000'},
+  none: {backgroundColor: '#e4e4e5'},
+};
 function openPanel(focus) {
   const ready = () => { panel.show(); app.focus({steal: true}); if (focus === 'name') panel.webContents.send('focus', 'name'); };
   if (panel && !panel.isDestroyed()) return ready();
-  panel = new BrowserWindow({width: 380, height: 640, title: 'PurrPace', resizable: true, minWidth: 340, minHeight: 420, fullscreenable: false, show: false,
-    backgroundColor: '#fbf8fd', webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang], sandbox: false, spellcheck: false}});
+  nativeTheme.themeSource = 'light'; // the glass and its dark text stay light, also when the system is dark
+  panel = new BrowserWindow({width: 400, height: Math.min(780, screen.getPrimaryDisplay().workArea.height - 40), title: 'PurrPace', resizable: true, minWidth: 360, minHeight: 420, fullscreenable: false, show: false, ...GLASS[glass],
+    webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang, '--purr-glass=' + glass], sandbox: false, spellcheck: false}});
+  panel.on('closed', () => { nativeTheme.themeSource = 'system'; });
   panel.setMenuBarVisibility(false);
   panel.loadFile(path.join(__dirname, 'panel.html'));
   panel.webContents.once('did-finish-load', () => { refresh(); ready(); });
