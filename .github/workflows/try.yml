@@ -19,17 +19,17 @@ jobs:
       - name: mac
         if: runner.os == 'macOS'
         run: |
-          sw_vers; defaults write com.apple.universalaccess reduceTransparency -bool false || sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
-          sed -i '' "s/vibrancy: 'hud'/vibrancy: '${{ matrix.v }}'/" app/main.js
-          node try/shots.js node_modules/electron/dist/Electron.app/Contents/MacOS/Electron app out zh black,white,color,code,grey
-          node test/smoke.js node_modules/electron/dist/Electron.app/Contents/MacOS/Electron shots app
-          for f in out/*.png; do sips -c 840 520 --cropOffset 64 700 -s format jpeg -s formatOptions 80 $f --out ${f%.png}.jpg >/dev/null; echo "IMG $(basename $f .png) $(base64 -i ${f%.png}.jpg | tr -d '\n')"; done
+          defaults write com.apple.universalaccess reduceTransparency -bool false || true
+          E=node_modules/electron/dist/Electron.app/Contents/MacOS/Electron
+          node try/bubbles.js $E app out
+          for f in out/*.png; do sips -c 560 620 --cropOffset 170 720 -s format jpeg -s formatOptions 80 $f --out ${f%.png}.jpg >/dev/null; echo "IMG $(basename $f .png) $(base64 -i ${f%.png}.jpg | tr -d '\n')"; done
+          node test/smoke.js $E shots app
       - name: win
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          [Environment]::OSVersion.Version
-          node try/shots.js node_modules/electron/dist/electron.exe app out zh black,white,color,code,grey
-          node test/smoke.js node_modules/electron/dist/electron.exe shots app
+          $E = "node_modules/electron/dist/electron.exe"
+          node try/bubbles.js $E app out
           Add-Type -AssemblyName System.Drawing
           Get-ChildItem out/*.png | % { $j = $_.FullName -replace 'png$','jpg'; $i=[Drawing.Image]::FromFile($_.FullName); $i.Save($j,[Drawing.Imaging.ImageFormat]::Jpeg); "IMG $($_.BaseName) $([Convert]::ToBase64String([IO.File]::ReadAllBytes($j)))" }
+          node test/smoke.js $E shots app

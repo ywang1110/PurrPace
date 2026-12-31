@@ -80,6 +80,14 @@ function tick() {
   setTimeout(tick, Math.max(200, 1010 - shown % 1 * 1000)); // wake just after the shown second changes, so none is skipped
 }
 
+// The panel is frosted glass where the system can blur what is behind a window: every Mac, and Windows 11 from 22H2 on.
+const glass = mac ? 'mac' : windows && +os.release().split('.')[2] >= 22621 ? 'win' : 'none';
+const GLASS = {
+  mac: {titleBarStyle: 'hidden', trafficLightPosition: {x: 18, y: 17}, vibrancy: 'hud', visualEffectState: 'active', backgroundColor: '#00000000'},
+  win: {titleBarStyle: 'hidden', titleBarOverlay: {color: '#00000000', symbolColor: '#1f2023', height: 46}, backgroundMaterial: 'acrylic', backgroundColor: '#00000000'},
+  none: {backgroundColor: '#e4e4e5'},
+};
+
 // ---- speech bubble ----
 const SAY = {
   name: () => ({text: t('sayName'), yes: t('nameYes'), no: t('later')}),
@@ -88,18 +96,18 @@ const SAY = {
   ended: () => ({text: t('sayEnded', ended), yes: t('endedYes'), no: t('no')}),
   hello: () => ({text: t('sayHello'), yes: t('helloYes'), no: t('no')}),
 };
-let BW = 250, BH = 128;
+const RIM = mac ? 0 : 8; // on a Mac the window is the bubble; elsewhere the page draws it, with room for its shadow
+let BW, BH;
 let bubbleKind = null;
 let bubbleSide = null;
 function placeBubble() {
   bubbleSide = null; if (!bubble || !bubbleKind) return;
   const c = petBounds(), a = screen.getDisplayMatching(c).workArea;
-  let x = c.x + c.width * .42 - BW / 2, y = c.y + c.height * .1 - BH, side = 'below'; // tail points down at the head
-  if (y < a.y) { y = c.y + c.height * .2; const left = c.x - BW >= a.x; x = left ? c.x - BW + 10 : c.x + c.width - 10; side = left ? 'right' : 'left'; }
+  let x = c.x + c.width * .42 - BW / 2, y = c.y + c.height * .1 - BH - 8 + RIM, side = 'below'; // over the head
+  if (y < a.y) { y = c.y + c.height * .2; const left = c.x - BW >= a.x; x = left ? c.x - BW + RIM : c.x + c.width - RIM; side = left ? 'right' : 'left'; }
   x = Math.min(Math.max(x, a.x + 4), a.x + a.width - BW - 4);
   bubble.setBounds({x: Math.round(x), y: Math.round(y), width: BW, height: BH});
   bubbleSide = side;
-  bubble.webContents.send('place', {side, at: Math.round(c.x + c.width * .42 - x)});
 }
 function showBubble(kind) { bubbleKind = kind; bubble.webContents.send('say', {kind, ...SAY[kind]()}); placeBubble(); bubble.showInactive(); placeDial(); }
 function hideBubble(kind) { if (!bubbleKind || (kind && kind !== bubbleKind)) return; bubbleKind = null; bubble.hide(); }
@@ -117,7 +125,7 @@ function placeDial() {
   if (!dialShown) return;
   const c = petBounds(), a = screen.getDisplayMatching(c).workArea;
   const spots = {left: c.x - GAP - DIAL, right: c.x + c.width + GAP}, fits = x => x >= a.x && x + DIAL <= a.x + a.width;
-  const taken = {left: 'right', right: 'left'}[bubbleSide]; // the side of the pet that a bubble is on, which names where its tail is
+  const taken = {left: 'right', right: 'left'}[bubbleSide]; // the side of the pet that a bubble is on, seen from the bubble
   const order = ['right', 'left'].filter(k => fits(spots[k])).sort((p, q) => (p === taken) - (q === taken));
   const x = order.length ? spots[order[0]] : Math.min(Math.max(spots.right, a.x), a.x + a.width - DIAL);
   const y = Math.min(Math.max(c.y + c.height + 2 - DIAL, a.y), a.y + a.height - DIAL);
@@ -141,20 +149,11 @@ function watchDial() { // runs only while the clock is shown
   setTimeout(watchDial, 150);
 }
 
-// The panel is frosted glass where the system can blur what is behind a window: every Mac, and Windows 11 from 22H2 on.
-const glass = mac ? 'mac' : windows && +os.release().split('.')[2] >= 22621 ? 'win' : 'none';
-const GLASS = {
-  mac: {titleBarStyle: 'hidden', trafficLightPosition: {x: 18, y: 17}, vibrancy: 'hud', visualEffectState: 'active', backgroundColor: '#00000000'},
-  win: {titleBarStyle: 'hidden', titleBarOverlay: {color: '#00000000', symbolColor: '#1f2023', height: 46}, backgroundMaterial: 'acrylic', backgroundColor: '#00000000'},
-  none: {backgroundColor: '#e4e4e5'},
-};
 function openPanel(focus) {
   const ready = () => { panel.show(); app.focus({steal: true}); if (focus === 'name') panel.webContents.send('focus', 'name'); };
   if (panel && !panel.isDestroyed()) return ready();
-  nativeTheme.themeSource = 'light'; // the glass and its dark text stay light, also when the system is dark
   panel = new BrowserWindow({width: 400, height: Math.min(780, screen.getPrimaryDisplay().workArea.height - 40), title: 'PurrPace', resizable: true, minWidth: 360, minHeight: 420, fullscreenable: false, show: false, ...GLASS[glass],
     webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang, '--purr-glass=' + glass], sandbox: false, spellcheck: false}});
-  panel.on('closed', () => { nativeTheme.themeSource = 'system'; });
   panel.setMenuBarVisibility(false);
   panel.loadFile(path.join(__dirname, 'panel.html'));
   panel.webContents.once('did-finish-load', () => { refresh(); ready(); });
@@ -166,7 +165,7 @@ function setSound(name) { state.sound = name; win.webContents.send('volume', VOL
 // The user's choice, or the language of the system. --lang=fr stands in for the system.
 function pickLang() {
   lang = state.lang !== 'auto' ? state.lang : i18n.choose([app.commandLine.getSwitchValue('lang'), ...app.getPreferredSystemLanguages()].filter(Boolean));
-  [BW, BH] = lang === 'zh' ? [250, 128] : [290, 150]; // the other languages need longer sentences
+  [BW, BH] = (lang === 'zh' ? [244, 118] : [272, 128]).map(n => n + 2 * RIM); // the other languages need longer sentences
 }
 function setLang(v) {
   const untouched = !tracker.tag && !Object.values(tracker.days).some(d => Object.keys(d.tags).length) && String(tracker.settings.tags) === String(t('tags'));
@@ -211,13 +210,13 @@ function create() {
   win.loadFile(path.join(__dirname, 'pet.html'));
   win.once('ready-to-show', () => win.showInactive());
   const follow = () => { placeBubble(); placeDial(); }; win.on('move', follow); win.on('resize', follow);
-  const float = (width, height, page) => { // a small window that never takes focus
+  const float = (width, height, page, look = {}, glass = '') => { // a small window that never takes focus
     const w = new BrowserWindow({width, height, transparent: true, frame: false, hasShadow: false, resizable: false, alwaysOnTop: true, skipTaskbar: true,
-      fullscreenable: false, focusable: false, show: false, webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang], sandbox: false, spellcheck: false}});
+      fullscreenable: false, focusable: false, show: false, ...look, webPreferences: {preload: path.join(__dirname, 'preload.js'), additionalArguments: ['--purr-lang=' + lang, '--purr-glass=' + glass], sandbox: false, spellcheck: false}});
     if (mac) w.setVisibleOnAllWorkspaces(true, {visibleOnFullScreen: false, skipTransformProcessType: true});
     w.loadFile(path.join(__dirname, page)); return w;
   };
-  bubble = float(BW, BH, 'bubble.html'); dial = float(DIAL, DIAL, 'clock.html');
+  bubble = float(BW, BH, 'bubble.html', ...mac ? [{transparent: false, backgroundColor: '#00000000', hasShadow: true, vibrancy: 'hud', visualEffectState: 'active'}, 'mac'] : [{}, 'clear']); dial = float(DIAL, DIAL, 'clock.html');
   bubble.webContents.once('did-finish-load', () => setTimeout(() => { if (bubbleKind) return; if (!state.name) showBubble('name'); else if (!tracker.tag) showBubble('hello'); }, 6000));
 }
 
@@ -235,6 +234,7 @@ ipcMain.on('answer', (e, yes) => {
   else if (k) { tracker.answer(Date.now(), k, yes); const water = k === 'water'; if (yes) play(water ? 'drink' : 'lick', water ? undefined : 'meow'); saveLog(); refresh(); }
 });
 const EDIT = {
+  say: v => { ended = 'Agentic System Design'; showBubble(v); },
   start: v => start(v), end, hold: v => hold(!!v),
   next: v => { state.lastTag = String(v); save(); },
   name: v => { state.name = String(v).trim().slice(0, 20); save(); hideBubble('name'); },
@@ -251,6 +251,7 @@ app.commandLine.appendSwitch('disable-component-update'); // the app never needs
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(() => {
   if (mac) app.dock.hide();
+  nativeTheme.themeSource = 'light'; // the glass, its dark text and the menus stay light, also when the system is dark
   session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerEnabled(false); // otherwise Chromium may download dictionaries
   migrate(); load(); pickLang(); loadLog();
   create();

@@ -1,21 +1,16 @@
 <!doctype html><meta charset="utf-8"><title>PurrPace</title>
+<link rel="stylesheet" href="glass.css">
 <style>
 :root{--font:"PingFang SC","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC"}:root:lang(ja){--font:"Hiragino Sans","Segoe UI","Yu Gothic UI","Noto Sans CJK JP"}
 
-html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:13.5px/1.5 -apple-system,var(--font),sans-serif;color:#4b3f57;user-select:none;cursor:default}
-#b{position:absolute;inset:6px 12px 14px;background:#fffdfb;border:1.5px solid #d9cbe6;border-radius:18px;padding:11px 14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
-#t{position:absolute;width:13px;height:13px;background:#fffdfb;border:solid #d9cbe6;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.r{display:flex;gap:8px}button{flex:1;font:inherit;font-weight:600;border:0;border-radius:11px;padding:5px 6px;background:#efe8f5;color:#5d4a70;cursor:pointer}
-#y{background:#8a6aa8;color:#fff}button:active{transform:scale(.97)}
-</style><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div><i id="t"></i>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font:14px/1.45 -apple-system,var(--font),sans-serif;color:var(--ink);user-select:none;cursor:default}
+#b{position:absolute;inset:8px;background:var(--veil);border:1px solid var(--edge);border-radius:14px;box-shadow:0 0 0 .5px var(--hair),0 2px 7px rgba(20,20,26,.28);padding:13px 14px 12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+[data-glass=mac] #b{inset:0;border-radius:var(--round);box-shadow:none}[data-glass=clear]{--veil:linear-gradient(168deg,rgba(247,247,248,.95),rgba(226,226,229,.92) 48%,rgba(210,210,213,.92))}/* clear: see-through without a blur, so nearly solid */
+#s{font-weight:500}.r{display:flex;gap:8px}button{flex:1;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--edge);border-radius:10px;padding:4px 6px;background:var(--glass);color:inherit;box-shadow:0 0 0 .5px var(--hair);cursor:pointer}button:hover{background:rgba(255,255,255,.72)}
+#y{background:var(--fill);border-color:var(--fill);color:#fff}#y:hover{background:#4a4b52}button:active{transform:scale(.97)}
+</style><div id="b"><div id="s"></div><div class="r"><button id="n"></button><button id="y"></button></div></div>
 <script>
 const $ = i => document.getElementById(i);
 pet.on('say', m => { $('s').textContent = m.text; $('y').textContent = m.yes; $('n').textContent = m.no; });
-pet.on('place', p => {
-  const s = $('t').style, down = p.side === 'below';
-  s.bottom = down ? '8px' : ''; s.top = down ? '' : '50px';
-  s.left = down ? Math.min(Math.max(p.at, 34), innerWidth - 46) + 'px' : p.side === 'left' ? '6px' : '';
-  s.right = p.side === 'right' ? '6px' : ''; s.transform = `rotate(${down ? 45 : p.side === 'left' ? 135 : -45}deg)`;
-});
 $('y').onclick = () => pet.send('answer', true); $('n').onclick = () => pet.send('answer', false);
 </script>
